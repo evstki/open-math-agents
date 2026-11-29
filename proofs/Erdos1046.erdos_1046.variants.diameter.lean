@@ -17,17 +17,13 @@ theorem OMA.solution : type_of% @Erdos1046.erdos_1046.variants.diameter := by
   classical
   intro f hf _
   by_cases h0 : f.natDegree = 0
-  · rw [eq_one_of_monic_natDegree_zero hf h0]
-    exact (by rw [edist_dist, dist_zero_left]; norm_num [show ‖(2 : ℂ)‖ = 2 by norm_num] :
-      (2 : ENNReal) = edist (0 : ℂ) 2) ▸
-      edist_le_ediam_of_mem (by simp [Erdos1046.closedLemniscate])
-        (by simp [Erdos1046.closedLemniscate])
+  · simp [eq_one_of_monic_natDegree_zero hf h0, Erdos1046.closedLemniscate, ediam_univ_of_noncompact]
   set E := Erdos1046.closedLemniscate f
   by_contra! hdiam
-  have hfin : ediam E ≠ ⊤ := ne_top_of_lt (hdiam.trans_le le_top)
+  have hfin := ne_top_of_lt hdiam
   let D := (ediam E).toReal
   have hD : D < 2 := by
-    simpa [D] using (ENNReal.toReal_lt_toReal hfin (by norm_num : (2 : ENNReal) ≠ ⊤)).2 hdiam
+    simpa using (ENNReal.toReal_lt_toReal hfin (by norm_num)).2 hdiam
   have hdist {z z'} (hz : z ∈ E) (hz' : z' ∈ E) : ‖z - z'‖ ≤ D := by
     simpa [D, edist_dist, dist_eq_norm] using ENNReal.toReal_mono hfin (edist_le_ediam_of_mem hz hz')
   let g := f ^ 2
@@ -36,11 +32,10 @@ theorem OMA.solution : type_of% @Erdos1046.erdos_1046.variants.diameter := by
   have hNpos : 0 < N := by omega
   have hneg : (-1 : ℂ) ^ N = 1 := by simp [N, pow_mul]
   have enum (q : ℂ[X]) (hq : q.natDegree = N) : ∃ a : Fin N → ℂ, univ.val.map a = q.roots := by
-    let e := (Fintype.equivFinOfCardEq (show Fintype.card q.roots = N by
-      simpa using (splits_iff_card_roots.mp (IsAlgClosed.splits q)).trans hq)).symm
-    exact ⟨fun i => (e i : ℂ), by
-      change univ.val.map ((fun x : q.roots => (x : ℂ)) ∘ e) = q.roots
-      rw [← Multiset.map_map, Multiset.map_univ_val_equiv, Multiset.map_univ_coe]⟩
+    rw [← (splits_iff_card_roots.mp (IsAlgClosed.splits q)).trans hq]
+    obtain ⟨l, hl⟩ := Quot.exists_rep q.roots
+    rw [← (show (l : Multiset ℂ) = q.roots from hl)]
+    exact ⟨l.get, by change Multiset.map l.get univ.val = ↑l; simp⟩
   obtain ⟨w, hw⟩ := enum g hN
   have hgeval (z : ℂ) : g.eval z = ∏ i, (z - w i) := by
     rw [(IsAlgClosed.splits g).eval_eq_prod_roots_of_monic (hf.pow 2), ← hw,
@@ -56,7 +51,7 @@ theorem OMA.solution : type_of% @Erdos1046.erdos_1046.variants.diameter := by
   let P := Q - 1
   have hQ : Q.natDegree = N := by
     rw [natDegree_prod_of_monic _ _ fun _ _ => monic_X_sub_C _]; simp only [natDegree_X_sub_C]; simp
-  have hPlt : (1 : (ℂ[X])[X]).natDegree < Q.natDegree := by rw [natDegree_one, hQ]; exact hNpos
+  have hPlt : (1 : (ℂ[X])[X]).natDegree < Q.natDegree := by simpa [hQ] using hNpos
   have hP : P.Monic := (monic_prod_X_sub_C _ univ).sub_of_left (degree_lt_degree hPlt)
   have hPN : P.natDegree = N := (natDegree_sub_eq_left_of_natDegree_lt hPlt).trans hQ
   let S : MvPolynomial (Fin N) ℂ := ∑ i, ∑ j, (MvPolynomial.X i - MvPolynomial.X j) ^ m
@@ -79,7 +74,7 @@ theorem OMA.solution : type_of% @Erdos1046.erdos_1046.variants.diameter := by
       rw [(hP.map _).leadingCoeff, Nat.sub_sub_self (hGd.symm ▸ i.2), one_mul] at hsc
       simp only [coeffs, eval_mul, eval_pow, eval_neg, eval_one, ← coe_evalRingHom, ← coeff_map,
         ← hGd]
-      rw [show P.map (evalRingHom v) = G from rfl, hsc, ← mul_assoc, ← mul_pow]; norm_num
+      rw [hsc, ← mul_assoc, ← mul_pow]; norm_num
     rw [← Polynomial.coe_aeval_eq_eval, MvPolynomial.comp_aeval_apply]
     simp only [Polynomial.coe_aeval_eq_eval, hc]
     rw [← MvPolynomial.comp_aeval_apply, ← MvPolynomial.esymmAlgHom_apply, hp]

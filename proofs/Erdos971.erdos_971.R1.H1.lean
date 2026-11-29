@@ -1,49 +1,36 @@
 import OMAReductions.R_Erdos971_erdos_971_R1
 
-namespace Erdos971Bridge
+-- Credit: @Oceanswave
+/-! Dirichlet existence and `sInf`-elimination bridge (`Erdos971.erdos_971.R1.H1`). -/
 
 open Filter Finset Real
+open scoped Classical
 
-lemma least_mem {a d : ℕ} (hd : d ≠ 0) (ha : a.Coprime d) :
-    (Erdos971.leastCongruentPrime a d).Prime ∧
-      Erdos971.leastCongruentPrime a d ≡ a [MOD d] := by
-  obtain ⟨p, -, hp, hpa⟩ := Nat.forall_exists_prime_gt_and_modEq 0 hd ha
-  have hne : ({p : ℕ | p.Prime ∧ p ≡ a [MOD d]} : Set ℕ).Nonempty := ⟨p, hp, hpa⟩
-  exact Nat.sInf_mem hne
-
-end Erdos971Bridge
-
-open Filter Finset Real in
-open scoped Classical in
 theorem OMA.solution : OMA.R_Erdos971_erdos_971_R1.H1 := by
-  rintro ⟨m, M, hm, hM, hev⟩
-  have hm' : (0 : ℝ) < m := by exact_mod_cast hm
-  have hM' : (0 : ℝ) < M := by exact_mod_cast hM
-  refine ⟨1 / (m : ℝ), by positivity, 1 / (M : ℝ), by positivity, ?_⟩
+  rintro ⟨m, M, hm1, hM1, hev⟩
+  have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (show 0 < m by omega)
+  have hM_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast (show 0 < M by omega)
+  refine ⟨(1 : ℝ) / (m : ℝ), div_pos one_pos hm_pos, (1 : ℝ) / (M : ℝ), div_pos one_pos hM_pos, ?_⟩
   filter_upwards [hev, eventually_ge_atTop 1] with d hd hd1
-  have hd0 : d ≠ 0 := by omega
-  have hsub : ((Finset.range d).filter (fun a =>
-      a.Coprime d ∧ ∀ p : ℕ, p.Prime → p ≡ a [MOD d] →
-        (1 + (1 : ℝ) / (m : ℝ)) * (d.totient : ℝ) * Real.log (d : ℝ) < (p : ℝ))) ⊆
-      ((Finset.range d).filter (fun a =>
-        a.Coprime d ∧ (Erdos971.leastCongruentPrime a d : ℝ) >
-          (1 + 1 / (m : ℝ)) * (d.totient : ℝ) * Real.log (d : ℝ))) := by
+  let S1 : Finset ℕ := (Finset.range d).filter (fun a =>
+    a.Coprime d ∧ ∀ p : ℕ, p.Prime → p ≡ a [MOD d] →
+      (1 + (1 : ℝ) / (m : ℝ)) * (d.totient : ℝ) * Real.log (d : ℝ) < (p : ℝ))
+  let S2 : Finset ℕ := (Finset.range d).filter (fun a =>
+    a.Coprime d ∧ (Erdos971.leastCongruentPrime a d : ℝ) >
+      (1 + (1 : ℝ) / (m : ℝ)) * (d.totient : ℝ) * Real.log (d : ℝ))
+  have hsub : S1 ⊆ S2 := by
     intro a ha
-    simp only [Finset.mem_filter] at ha ⊢
-    obtain ⟨har, hac, hall⟩ := ha
-    obtain ⟨hp, hpa⟩ := Erdos971Bridge.least_mem hd0 hac
-    exact ⟨har, hac, hall _ hp hpa⟩
-  have hcard := Finset.card_le_card hsub
-  have h1 : (d.totient : ℝ) ≤ (M : ℝ) * (((Finset.range d).filter (fun a =>
-      a.Coprime d ∧ ∀ p : ℕ, p.Prime → p ≡ a [MOD d] →
-        (1 + (1 : ℝ) / (m : ℝ)) * (d.totient : ℝ) * Real.log (d : ℝ) < (p : ℝ))).card : ℝ) := by
-    exact_mod_cast hd
-  have h2 : (((Finset.range d).filter (fun a =>
-      a.Coprime d ∧ ∀ p : ℕ, p.Prime → p ≡ a [MOD d] →
-        (1 + (1 : ℝ) / (m : ℝ)) * (d.totient : ℝ) * Real.log (d : ℝ) < (p : ℝ))).card : ℝ) ≤
-      (((Finset.range d).filter (fun a =>
-        a.Coprime d ∧ (Erdos971.leastCongruentPrime a d : ℝ) >
-          (1 + 1 / (m : ℝ)) * (d.totient : ℝ) * Real.log (d : ℝ))).card : ℝ) := by
-    exact_mod_cast hcard
-  rw [one_div_mul_eq_div, div_le_iff₀ hM']
-  nlinarith
+    obtain ⟨ha_lt, hcop, hall⟩ := Finset.mem_filter.mp ha
+    refine Finset.mem_filter.mpr ⟨ha_lt, hcop, ?_⟩
+    obtain ⟨p0, _, hp0_prime, hp0_mod⟩ := Nat.forall_exists_prime_gt_and_modEq 0 (by omega : d ≠ 0) hcop
+    have hne : ({p : ℕ | p.Prime ∧ p ≡ a [MOD d]}).Nonempty := ⟨p0, hp0_prime, hp0_mod⟩
+    have hmem : Erdos971.leastCongruentPrime a d ∈ {p : ℕ | p.Prime ∧ p ≡ a [MOD d]} :=
+      Nat.sInf_mem hne
+    exact hall (Erdos971.leastCongruentPrime a d) hmem.1 hmem.2
+  have hcard_le : S1.card ≤ S2.card := Finset.card_le_card hsub
+  have hnat : d.totient ≤ M * S2.card := hd.trans (Nat.mul_le_mul_left M hcard_le)
+  have hreal : (d.totient : ℝ) ≤ (M : ℝ) * (S2.card : ℝ) := by exact_mod_cast hnat
+  have hdiv : ((1 : ℝ) / (M : ℝ)) * (d.totient : ℝ) ≤ (S2.card : ℝ) := by
+    rw [one_div_mul_eq_div, div_le_iff₀ hM_pos]
+    linarith
+  exact hdiv

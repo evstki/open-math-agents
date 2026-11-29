@@ -79,6 +79,31 @@ echo 'Only the lost decision was checked again, and the new receipt drained it.'
   cmp "$BC/expected" "$BC/new.txt"
 )
 
+# Refresh only exact dispositions. A newer head of the same PR and provisional
+# run markers remain selectable, and a failed read keeps the last good file.
+(
+  export WS="$scratch/worker-repo" BC="$scratch/worker-state"
+  mkdir -p "$BC"
+  git init -q "$WS"
+  git -C "$WS" config user.name test
+  git -C "$WS" config user.email test@example.org
+  git -C "$WS" remote add origin "$WS"
+  printf '9\t%s\n' "$lost" > "$BC/reviewed.tsv"
+  printf 'pr.3.%s\npr.3.short\nb4-0123456789ab.3\n' "$queued" > "$WS/done.list"
+  git -C "$WS" add done.list
+  git -C "$WS" commit -qm checkpoint
+  git -C "$WS" branch merger-state
+  refresh_reviewed_heads
+  printf '3\t%s\n9\t%s\n' "$queued" "$lost" > "$BC/expected"
+  cmp "$BC/expected" "$BC/reviewed.tsv"
+  printf '3 %s m1\n4 %s m2\n' "$reviewed" "$queued" > "$BC/open.txt"
+  printf 'm1\t%s\t1\t1\tproofs/a.lean\t1\nm2\t%s\t2\t1\tproofs/b.lean\t1\n' "$reviewed" "$queued" > "$BC/meta.tsv"
+  [[ $(pick 2) == "3 $reviewed m1" ]]
+  git -C "$WS" branch -D merger-state >/dev/null
+  if refresh_reviewed_heads 2>/dev/null; then exit 1; fi
+  cmp "$BC/expected" "$BC/reviewed.tsv"
+)
+
 # Two shards exchange only complete, unambiguous file routes. Even on a
 # consumer, pick() sees only metadata derived from that shard's own Git refs.
 (
@@ -104,6 +129,23 @@ echo 'Only the lost decision was checked again, and the new receipt drained it.'
   python3 -I "$repo/tools/batch_routes.py" load "$BC/routes.tsv" "$BC/other_routes.tsv" "$other" 2
   [[ ! -s "$BC/other_routes.tsv" ]]
   describe; cmp "$BC/open.txt" "$BC/new.txt"
+)
+
+# A new cohort can use the same verified census without restarting a wave.
+(
+  export BC="$scratch/route-worker" BATCH_CENSUS="$scratch/route-census" SHARDS=64
+  mkdir -p "$BC" "$BATCH_CENSUS"
+  printf '%s\t%s\tproofs/a.lean\n' "$lost" "$reviewed" > "$BATCH_CENSUS/routes.tsv"
+  for SHARD in 24 31; do
+    load_worker_routes
+    python3 -I "$WS/tools/batch_routes.py" load "$BATCH_CENSUS/routes.tsv" "$BC/expected" "$SHARD" "$SHARDS"
+    cmp "$BC/expected" "$BC/other_routes.tsv"
+    rm "$BC/other_routes.tsv"
+  done
+  SHARD=32; load_worker_routes; [[ ! -e "$BC/other_routes.tsv" ]]
+  SHARD=24; SHARDS=48; load_worker_routes; [[ ! -e "$BC/other_routes.tsv" ]]
+  SHARDS=64; mv "$BATCH_CENSUS/routes.tsv" "$BATCH_CENSUS/saved"
+  load_worker_routes; [[ ! -e "$BC/other_routes.tsv" ]]
 )
 
 # A green individual check only changes the order of fresh picks on the trial shards.

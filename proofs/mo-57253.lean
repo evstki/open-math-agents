@@ -1,18 +1,19 @@
 import OMAStatements.S_mo_57253
 
-open Polynomial Matrix
+open Matrix Polynomial
+open scoped BigOperators
+
 theorem OMA.solution : type_of% @OMA.S_mo_57253.main := by
   intro t d
-  refine ⟨!![(-t-1-d)^2+d^2+1, -t-1, -t-1-d; -t-1, 2, 1; -t-1-d, 1, 1],
-    .of_dotProduct_mulVec_pos ?_ fun x hx => ?_, ?_⟩
-  · ext i j; fin_cases i <;> fin_cases j <;> simp
-  · have key : star x ⬝ᵥ !![(-t-1-d)^2+d^2+1, -t-1, -t-1-d; -t-1, 2, 1; -t-1-d, 1, 1] *ᵥ x
-        = (x 2 + (-t-1-d) * x 0 + x 1)^2 + (x 1 + d * x 0)^2 + x 0 ^ 2 := by
-      simp [dotProduct, mulVec, Fin.sum_univ_three]; ring
-    rw [key]
-    by_contra h
-    have a0 : x 0 = 0 := by nlinarith [sq_nonneg (x 2 + (-t-1-d) * x 0 + x 1), sq_nonneg (x 1 + d * x 0)]
-    have a1 : x 1 = 0 := by rw [a0] at h; nlinarith [sq_nonneg (x 2 + (-t-1-d) * 0 + x 1)]
-    have a2 : x 2 = 0 := by rw [a0, a1] at h; nlinarith
-    exact hx (by ext i; fin_cases i <;> simp [a0, a1, a2])
-  · rw [charpoly_fin_two]; simp [trace_fin_two, det_fin_two, Fin.succAbove]
+  let a := -t - 1 - d
+  let L : Matrix (Fin 3) (Fin 3) ℝ := !![1,0,0; d,1,0; a,1,1]
+  let M : Matrix (Fin 3) (Fin 3) ℝ := !![1+d^2+a^2,d+a,a; d+a,2,1; a,1,1]
+  have hM : Lᴴ * L = M := by
+    ext i j
+    change (∑ k : Fin 3, star (L k i) * L k j) = M i j
+    fin_cases i <;> fin_cases j <;> simp [L, M, Fin.sum_univ_three] <;> ring
+  refine ⟨M, ?_, ?_⟩
+  · rw [← hM]
+    exact PosDef.conjTranspose_mul_self L (mulVec_injective_of_det_ne_zero (by norm_num [L, det_fin_three, cons_val_two]))
+  · rw [charpoly_fin_two]
+    simp [M, a, trace_fin_two, det_fin_two, Fin.succAbove]

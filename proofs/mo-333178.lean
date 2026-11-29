@@ -13,10 +13,8 @@ private lemma objective (a b : ℝ) :
       Matrix.diagonal ![1+16*(a:ℂ)^2, 1+16*(b:ℂ)^2, 1] := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [channel, L, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three, Fin.sum_univ_two,
-        Matrix.one_apply, Matrix.diagonal_apply, Matrix.conjTranspose_apply] <;> ring
-  simp [value, h, Fin.prod_univ_three, ← Complex.ofReal_pow, ← Complex.ofReal_mul,
-    ← Complex.ofReal_add]
+      simp [channel, L, Matrix.vecMul, dotProduct, Fin.sum_univ_two, Matrix.conjTranspose_apply] <;> ring
+  simp [value, h, Fin.prod_univ_three, ← Complex.ofReal_pow]
 
 theorem OMA.solution : type_of% @OMA.S_mo_333178.main := by
   refine ⟨3, 2, 3, channel, by decide, by decide, by decide, ?_⟩
