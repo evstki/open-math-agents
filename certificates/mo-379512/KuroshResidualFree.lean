@@ -189,3 +189,69 @@ theorem fully_residually_free (s : Finset H) (hs : 1 ∉ s) :
 end KuroshH
 #print axioms KuroshH.fully_residually_free
 #print axioms KuroshH.residually_free
+
+namespace KuroshComparison
+open FreeGroup (of lift_apply_of)
+
+def relG : Set (FreeGroup (ℕ ⊕ ℕ)) :=
+  Set.range fun n : ℕ => KuroshH.comm (of (Sum.inl (n+1))) (of (Sum.inr n)) * (of (Sum.inl n))⁻¹
+
+abbrev G := PresentedGroup relG
+
+def a (n : ℕ) : G := PresentedGroup.of (.inl n)
+def b (n : ℕ) : G := PresentedGroup.of (.inr n)
+
+private theorem relation (i : ℕ) : KuroshH.comm (a (i+1)) (b i) = a i := by
+  have h := PresentedGroup.mk_eq_mk_of_mul_inv_mem (rels := relG) (Set.mem_range_self i)
+  have push {K L : Type} [Group K] [Group L] (f : K →* L) (u v : K) :
+      KuroshH.comm (f u) (f v) = f (KuroshH.comm u v) := by simp [KuroshH.comm]
+  exact (push (PresentedGroup.mk relG) (of (Sum.inl (i+1))) (of (Sum.inr i))).trans h
+
+private abbrev cycle : Equiv.Perm (Fin 3) := finRotate 3
+private abbrev flip : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+private def witness : ℕ ⊕ ℕ → Equiv.Perm (Fin 3)
+  | .inl n => if n % 2 = 0 then cycle else cycle⁻¹
+  | .inr _ => flip
+
+private def toS3 : G →* Equiv.Perm (Fin 3) :=
+  PresentedGroup.toGroup (f := witness) (by
+    rintro _ ⟨i,rfl⟩
+    by_cases h : i % 2 = 0
+    · have h' : (i+1) % 2 ≠ 0 := by omega
+      simp only [KuroshH.comm, map_mul, map_inv, lift_apply_of, witness, if_pos h, if_neg h']
+      decide
+    · have h' : (i+1) % 2 = 0 := by omega
+      simp only [KuroshH.comm, map_mul, map_inv, lift_apply_of, witness, if_pos h', if_neg h]
+      decide)
+
+theorem first_nontrivial : a 0 ≠ 1 := by
+  intro h
+  have hh := congrArg toS3 h
+  change toS3 (PresentedGroup.of (Sum.inl 0)) = toS3 1 at hh
+  rw [map_one] at hh
+  have hw : toS3 (PresentedGroup.of (Sum.inl 0)) = witness (Sum.inl 0) :=
+    PresentedGroup.toGroup.of _
+  rw [hw] at hh
+  exact (by decide : cycle ≠ 1) hh
+
+/-- The image of each distinguished generator lies in every lower central term. -/
+theorem image_in_all_terms {K : Type*} [Group K] (f : G →* K) (d i : ℕ) :
+    f (a i) ∈ (⊤ : Subgroup K).lowerCentralSeries d := by
+  induction d generalizing i with
+  | zero => exact Subgroup.mem_top _
+  | succ d ih =>
+    rw [← relation i, KuroshH.comm, map_mul, map_mul, map_mul, map_inv, map_inv]
+    exact Subgroup.commutator_mem_commutator (ih (i+1)) (Subgroup.mem_top _)
+
+/-- Residual nilpotence of the one countable free target is sufficient, even for nonembedding. -/
+theorem no_embedding_of_separation
+    (sep : ∀ x : KuroshH.Target, (∀ d, x ∈ (⊤ : Subgroup KuroshH.Target).lowerCentralSeries d) → x = 1)
+    (e : G →* KuroshH.H) : ¬ Function.Injective e := by
+  intro hinj
+  have he : e (a 0) ≠ 1 := fun h => first_nontrivial (hinj (h.trans (map_one e).symm))
+  obtain ⟨N,hN⟩ := KuroshH.residually_free _ he
+  let f := (KuroshH.cut N).comp e
+  exact hN (sep _ (fun d => image_in_all_terms f d 0))
+
+end KuroshComparison
+#print axioms KuroshComparison.no_embedding_of_separation
