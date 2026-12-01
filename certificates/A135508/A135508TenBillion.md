@@ -28,3 +28,14 @@ For \(2\le n\le10^{20}\), use these rules in order.
 Every odd prime \(p\ge7\) dividing an increment in this prefix must satisfy \(n<p^2\): at or beyond its square one copy is already stocked and every higher valuation in this range is covered by its own deadline. Thus \(p>\sqrt n\) and it is uniquely the largest prime factor. Before its square a multiple of \(p\) has only one copy in the index. The increment therefore equals \(p\) until the first multiplier divisible by \(p\), inclusive of the entry index itself. Such an entry must have prime label \(s=tp-2\). Since \(s\) itself occurs in the prefix, its first occurrence is at its own index: otherwise an occurrence at or beyond \(s^2\) would be required, and the strong deadlines exclude it. At a candidate \(s\ge5\) the finite prime-index test is \(c_s=s\) exactly when \(s-2\) is composite, with the sole exception \(s=7\), which cannot supply \(p\ge7\). Finally \(s<n\) is equivalent to \(t\le k\). Prime 5 never occurs and 3 occurs only at 3. [Prime-occurrence proof](A135508PrimeOccurrences.md) · [Two-adic formula, Proposition 6.5](https://arxiv.org/html/2510.18891)
 
 The evaluator uses python-flint for factorization and primality. For example, `python3 EvaluateA135508.py 99999999999999999989 100000000000000000000` gives the prime 99,999,999,999,999,999,989 and 1, respectively. A direct comparison against the original cumulative-product recurrence agreed at every normalized index from 2 through 100,000. [Individual-term evaluator](EvaluateA135508.py)
+
+## Two complete individual lists beyond one billion
+
+The prime 1,336,549,603 occurs exactly 404 times in the entire sequence, ending at normalized index 539,966,039,612. The prime 9,801,248,593 occurs exactly 524 times, ending at index 5,135,854,262,732. In each case the occurrences are the stated initial multiples. These two all-index counts use the unconditional logarithmic certificate and the finite prime-only prefix. They make no assumption on zeros of Dirichlet L-functions. [Individual-label verifier](CheckA135508LabelSupport.py) · [Logarithmic certificate proof](A135508LogarithmicCertificates.md)
+
+| Label | Required exponent | Distinct companions | Largest companion | Upper bound on last divisible index |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,336,549,603 | 956 | 478 | 38,221,308,996,989 | 657,582,404,676 |
+| 9,801,248,593 | 1,040 | 520 | 334,742,043,196,727 | 5,704,326,681,126 |
+
+Both upper bounds lie in the verified prefix. Independent deterministic Miller–Rabin enumeration also matched the first-entry multipliers, the number of companions and the largest companion for each label. To reproduce the certificates, run `python3 CheckA135508LabelSupport.py 1336549603 9801248593` with python-flint installed.

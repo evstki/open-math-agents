@@ -67,3 +67,15 @@ A 973-digit prime occurs at each of its first **4,096** multiples, and a 3,243-d
 In both cases \(k\) is odd, \(0<k<2^e\), and the verifier checks \(3^{(q-1)/2}\equiv-1\pmod q\). For every prime factor of \(q\) the multiplicative order of 3 then has 2-part \(2^e\). Each factor is therefore at least \(2^e+1>\sqrt q\), proving primality. For each odd \(t\le K\), the verifier checks \(tq\equiv2\pmod\ell\) for a prime \(\ell\) in the indicated range; for even \(t\), use 2. Companion primes certified by trial division supply all the requisite powers, including those for every cofactor through \(K\). The finite implication proved above gives the terms.
 
 Run `python3 CheckA135508LongRuns.py --audit-stock` for an independent calculation. This replays the original recurrence to the two stated stock indices, keeping the exact prime exponents of its cumulative product. It then verifies the cofactor and covering conditions by integer divisibility and gcds. Both replays matched. Add `--show-prime` to print the prime labels in decimal.
+
+## Several consecutive prime labels repeating together
+
+Fix \(h\ge2\), a reduced progression \(a\bmod m\), and an integer \(K\ge1\). There are infinitely many strings of \(h\) **consecutive primes in the full list of primes**, all in that progression, for which every label occurs at all its first \(K\) multiples. For each fixed \(h,m\), the diameter of these strings can be bounded, as \(K\to\infty\), by
+\[
+ \exp\!\left(O_{h,m}\!\left(\frac{K\log_2 K}{\log K\,\log_3 K}\right)\right).
+\]
+The labels can grow without bound while their diameter stays below this bound. This is a fixed-\(K\) statement. The preceding counting theorem addresses lengths that grow with the size of the labels.
+
+Indeed, choose \(z\) of size \(A_m K\log_2 K/(\log K\,\log_3 K)\) with \(A_m\) sufficiently large. The primorial gap bound gives \(Y(z)\ge2mK\). The construction above with \(F=2m\) gives one reduced class \(R\bmod M\), \(\log M=O_m(z)\), in which all sufficiently large prime labels have the required \(K\) occurrences. For the finitely many small \(K\), simply increase \(z\).
+
+Let \(k\) be large enough for \(h\) in the theorem of Banks, Freiberg and Turnage-Butterbaugh. Apply their Theorem 1 with \(g=M\) and the offsets \(b_i=R+iMk!\), \(1\le i\le k\). They are all coprime to \(M\). The shifts form an admissible tuple: at primes up to \(k\) the offsets agree modulo the prime, and at larger primes there are fewer shifts than residue classes. The theorem supplies a fixed subset of \(h\) shifts which, after infinitely many translations by multiples of \(M\), are consecutive primes. Their diameter is at most \(k\,k!M\), giving the bound. [Banks, Freiberg and Turnage-Butterbaugh, Theorem 1](https://arxiv.org/pdf/1311.7003) · [Primorial covering bound](https://arxiv.org/pdf/1412.5029)
