@@ -57,10 +57,10 @@ def verify(length, largest_blocker, exponent, k, base):
     return q.bit_length(), stock_time, witness_count
 
 
-def audit_stock(length, largest_blocker, q, endpoint):
+def stock_mask(length, largest_blocker, endpoint):
     """Replay the original recurrence, storing the prime exponents of its product."""
     from array import array
-    from math import gcd, prod
+    from math import prod
 
     limit = endpoint + 2
     divisor = array("I", range(limit + 1))
@@ -94,6 +94,13 @@ def audit_stock(length, largest_blocker, q, endpoint):
     # Cap exponents to avoid forming the enormous powers of 2 or 3 in the stock.
     mask = prod(p for p, e in stock.items() if p <= largest_blocker and
                 p**min(e, (2 * length).bit_length()) > 2 * length)
+    return mask
+
+
+def audit_stock(length, largest_blocker, q, endpoint):
+    from math import gcd
+
+    mask = stock_mask(length, largest_blocker, endpoint)
     residue = q % mask
     assert all(gcd(t * residue - 2, mask) > 1 for t in range(1, length + 1))
 
