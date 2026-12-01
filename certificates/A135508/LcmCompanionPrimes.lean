@@ -218,4 +218,16 @@ theorem first_composite {n : ℕ} (hn : 0 < n) (hlarge : 1 < c n) (hc : ¬ (c n)
     exact H p e hp (by omega) (square_dvd_of_missed hp hx)
   exact ⟨p,e,hp,by omega,halt.resolve_right hnlt⟩
 
+/-- Above the linear deadline, completed prime-power deadlines give the first appearance at p. -/
+theorem first_appearance_of_deadlines {p N : ℕ} (hp : p.Prime)
+    (hs : ∀ k : ℕ, 2 ≤ k → p^k ≤ N → p^k ∣ x (p^k-1))
+    {n : ℕ} (hn : 0 < n) (hle : n ≤ N) (hd : p ∣ c n) : c p = p := by
+  obtain ⟨k,hk,hkn,hx⟩ := prime_power_deadline hn hp hd
+  have he : k = 1 := by
+    by_contra! h
+    exact hx (hs k (by omega) (hkn.trans hle))
+  apply c_eq_of_a hp.two_le
+  apply a_prime_of_not_dvd hp
+  simpa [he] using hx
+
 end LcmCompanionPrimes

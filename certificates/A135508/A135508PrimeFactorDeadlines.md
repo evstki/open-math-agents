@@ -30,7 +30,7 @@ For \(p\le33{,}333\), set \(m=3p\), \(h=\varphi(m)=2(p-1)\) for \(p\ge5\). For 3
 \[
  T=2^{\max(34,\lceil h/40\rceil)}.
 \]
-The algorithm checks every weaker deadline through \(T\), and every stronger deadline through \(T\) for the stated upper twins. The largest additional twin witness it used is 146,028,557.
+The algorithm checks every stronger deadline through \(T\) from the square onward for every base prime in the range, using each fresh companion at both its own index and twice that index. For the upper twins it also has the initial deadline at the prime itself. The largest additional twin companion it used is 72,357,161. [Complete occurrence lists](A135508PrimeOccurrences.md)
 
 For \(y\ge T\) and the required reduced residue class \(a\pmod m\), Bennett, Martin, O’Bryant and Rechnitzer give
 \[
