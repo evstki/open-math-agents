@@ -19,3 +19,5 @@ The certificate also shows that every positive integer eventually divides $x(n)$
 For the lower bound on the factors of $q-2$, begin in the progression $q\equiv1\pmod{(L+3)!}$. No prime at most $L$ divides $q-2$, while the blocker for $t=1$ gives a proper prime factor. The unrestricted McEachen conjecture asks for the first of these occurrences for **every** prime with $q-2$ nonprime. That universal case remains open. [Registered statement](https://lefttosolve.com/p/OeisA135508.conjecture)
 
 A quantitative argument gives these repetitions for a set of primes of relative density one, allowing the number of repetitions to grow as \(o(\log q)\). It also gives an unconditional density-one estimate for the terms equal to 1 or prime. [Density theorem and proof](A135508Density.md)
+
+For each sufficiently large endpoint, a long-gap construction gives at least \(X^{1-\varepsilon}\) primes with superlogarithmic initial lists. Two explicit labels have at least 4,096 and 16,384 occurrences, respectively. [Long runs and explicit certificates](A135508LongRuns.md)

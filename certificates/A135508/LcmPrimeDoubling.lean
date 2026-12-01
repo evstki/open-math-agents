@@ -93,11 +93,11 @@ theorem double_eq {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) : c (2*p) = c p := by
     obtain rfl : p=5 := by omega
     decide
 
-/-- If a square deadline was met, the first composite cannot arise from the cube deadline. -/
-theorem cube_deadline_of_square {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
+/-- A supplied square in a good prefix has a prime supplier that occurs at its own index. -/
+theorem fresh_supplier_of_square_stock {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
     (hsquare : p ∣ x (p^2-1))
     (hprior : ∀ j, 2 ≤ j → j < p^2 → c j = 1 ∨ (c j).Prime) :
-    p^2 ∣ x (p^3-1) := by
+    ∃ s : ℕ, s.Prime ∧ 7 ≤ s ∧ s < p^2 ∧ p ∣ 2+s ∧ c s = s := by
   have hp2 : 1 < p^2 := by nlinarith
   obtain ⟨j,hj,hjp,hdiv⟩ := factor_of_dvd hp (p^2-1) (by omega) hsquare
   let s := c j
@@ -139,6 +139,14 @@ theorem cube_deadline_of_square {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
       have := Nat.mul_le_mul hps hps
       have hstrict : j < p*p := by simpa [pow_two] using (show j < p^2 by omega)
       omega
+  exact ⟨s,hs,hs11,hs_sq,hdiv,hcs⟩
+
+/-- If a square deadline was met, the first composite cannot arise from the cube deadline. -/
+theorem cube_deadline_of_square {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
+    (hsquare : p ∣ x (p^2-1))
+    (hprior : ∀ j, 2 ≤ j → j < p^2 → c j = 1 ∨ (c j).Prime) :
+    p^2 ∣ x (p^3-1) := by
+  obtain ⟨s,hs,hs11,hs_sq,hdiv,hcs⟩ := fresh_supplier_of_square_stock hp hp11 hsquare hprior
   have hfirst : p ∣ x s := by
     have he := x_succ (s-1) (show 1 ≤ s-1 by omega)
     rw [show s-1+1=s by omega,hcs] at he
