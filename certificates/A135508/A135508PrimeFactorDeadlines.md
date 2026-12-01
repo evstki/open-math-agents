@@ -4,8 +4,8 @@ For the normalized increment \(c_n=a(n-1)=n/\gcd(n,x_{n-1})\) of OEIS A135508:
 
 * Every \(c_n\) through \(n=10^{14}\) is 1 or prime.
 * McEachen’s equality \(c_q=q\) holds for every prime \(q\) such that \(q-2\) is composite and has a prime factor at most ten million. This includes every eligible prime through \(10^{14}\), and applies without an upper bound on \(q\).
-* At any index, a composite increment would have least prime factor exceeding 33,333.
-* For **all 514 upper members \(p\le33{,}333\) of twin-prime pairs apart from 7**, no increment anywhere is divisible by \(p\). This proves the proposed permanent exclusion separately for each of these primes. For larger labels the same exclusion holds outside a set containing at most \(O_A(P/(\log P)^A)\) primes in \([P,2P]\) for every fixed \(A>0\). This exception count is measured against all primes, without assuming any lower bound on the number of twin-prime pairs.
+* At any index, a composite increment would have least prime factor exceeding 100,000.
+* For **all 1,223 upper members \(p\le100{,}000\) of twin-prime pairs apart from 7**, no increment anywhere is divisible by \(p\). This proves the proposed permanent exclusion separately for each of these primes. For larger labels the same exclusion holds outside a set containing at most \(O_A(P/(\log P)^A)\) primes in \([P,2P]\) for every fixed \(A>0\). This exception count is measured against all primes, without assuming any lower bound on the number of twin-prime pairs.
 * Every sufficiently large index has an increment with at most five prime factors counted with multiplicity. This last assertion is pointwise and does not use a density estimate.
 
 The finite computation tests deadlines at prime powers. It does not generate one hundred trillion recurrence terms. The all-index bounds use explicit estimates for primes in arithmetic progressions. [Exact finite verifier](CheckA135508PrimeFactors.py) · [Lean deadline lemmas](LcmCompanionPrimes.lean) · [Density argument](A135508Density.md) · [Cloitre, Remark 6.9 on permanent twin-prime exclusion](https://arxiv.org/html/2510.18891)
@@ -36,7 +36,25 @@ For \(y\ge T\) and the required reduced residue class \(a\pmod m\), Bennett, Mar
 \[
  \theta(y;m,a)\ge y/h-y/(160\log y)\ge y/(2h).
 \]
-Indeed \(3\le m\le10^5\), \(y\ge8\cdot10^9\), and \(\log y\ge h/80\). Therefore the number of contributing primes up to \(y\) is at least \(y/(2h\log y)-2\), allowing for the finite early exceptions. This exceeds \(2\log y\): at \(y=2^{34}\) one has \(\log y<24\) and \(h\le66{,}664\), and \(y/(\log y)^2\) is increasing there and thereafter. For each remaining prime power \(p^k>T\), take \(y=p^k-1\ge T\). Since \(p\ge3\), \(k\le2\log y\), so even the stronger deadline is met. This finishes the permanent exclusion for each of the 514 prime labels. [Bennett et al., explicit prime-distribution bound](https://arxiv.org/abs/1802.00085)
+Indeed \(3\le m\le10^5\), \(y\ge8\cdot10^9\), and \(\log y\ge h/80\). Therefore the number of contributing primes up to \(y\) is at least \(y/(2h\log y)-2\), allowing for the finite early exceptions. This exceeds \(2\log y\): at \(y=2^{34}\) one has \(\log y<24\) and \(h\le66{,}664\), and \(y/(\log y)^2\) is increasing there and thereafter. For each remaining prime power \(p^k>T\), take \(y=p^k-1\ge T\). Since \(p\ge3\), \(k\le2\log y\), so even the stronger deadline is met. This finishes the permanent exclusion for the 514 eligible upper twins through 33,333. [Bennett et al., explicit prime-distribution bound](https://arxiv.org/abs/1802.00085)
+
+## Extending the all-index result through 100,000
+
+For each prime \(33{,}333<p\le100{,}000\), put \(h=p-1\) and \(W=3\cdot5\cdot7\cdot11=1155\). Direct iteration gives \(W\mid x_{53}\). Consequently any prime \(r\ge57\) with \(\gcd(r-2,W)>1\) has \(c_r=r\), by the transfer lemma. When also \(r\equiv-2\pmod p\), its multiplier contributes a copy of \(p\). [Transfer lemma](LcmPrimeRepetitions.lean)
+
+Set
+\[
+ T_p=2^{\max(40,\lceil h/32\rceil,10\lceil\log_2(Wp)\rceil)}.
+\]
+For \(y\ge T_p\), we have \(\log y\ge h/48\) and \(\log(y/(Wp))\ge (9/10)\log y\). The explicit lower bound for \(\theta(y;p,-2)\), divided by \(\log y\), therefore counts at least \(7y/(10h\log y)\) primes in the full progression. [Bennett et al., Theorem 1.2](https://arxiv.org/abs/1802.00085)
+
+Among the reduced classes modulo \(W\), the fraction missing every residue \(2\) at the four prime factors is \((1/2)(3/4)(5/6)(9/10)=9/32\). Each such class paired with \(-2\pmod p\) gives one reduced class modulo \(Wp\). The Brun–Titchmarsh inequality bounds the count in each by \(2y/(\varphi(Wp)\log(y/(Wp)))\). Summing over the unwanted classes subtracts at most \(5y/(8h\log y)\). Discarding primes below 57 also covers the prime divisors of \(W\). This leaves at least
+\[
+ \frac{3y}{40h\log y}-60 > 2\log y
+\]
+contributing primes. For the strict inequality divide by \(\log y\), use the increase of \(y/(\log y)^2\) from \(2^{40}\) onward, \(h<10^5\), and \(26<\log(2^{40})<28\). At \(y=p^k-1\ge T_p\) this supplies at least \(k\) copies before the deadline. [Montgomery and Vaughan, Theorem 2](https://personal.science.psu.edu/rcv4/personal/Publications/large_sieve.pdf)
+
+For powers below the analytic threshold, let \(e\) be the largest exponent with \(p^e\le T_p\). For each base the exact checker finds \(\lceil e/2\rceil\) distinct prime companions \(r\equiv2\pmod3\) with \(2r<10^{14}\). Each supplies two copies, so the resulting stock covers all powers between \(10^{14}\) and \(T_p\). The ordinary deadline check covers every earlier power starting at the square. The largest companion needed for this extension was 409,263,161. This proves the claimed all-index bounds for all 9,590 prime labels from 5 through 100,000. [Exact verifier](CheckA135508PrimeFactors.py)
 
 ## Pointwise bounds at arbitrary indices
 

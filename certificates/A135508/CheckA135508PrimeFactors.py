@@ -1,8 +1,9 @@
 """Finite companion-prime checks for the McEachen and upper-twin statements."""
-from math import isqrt
+from math import gcd, isqrt
 
 PREDECESSOR_LIMIT = 10_000_000
-TWIN_LIMIT = 33_333
+SINGLE_CLASS_LIMIT = 33_333
+TWIN_LIMIT = 100_000
 
 
 def primes_through(limit):
@@ -52,6 +53,25 @@ def occurrence_count(p):
     raise AssertionError(p)
 
 
+def check_companion_supply(p):
+    # Above this threshold the residue-class estimates supply every deadline.
+    wheel = 3*5*7*11
+    bits = max(40, (p-1+31)//32, 10*(wheel*p-1).bit_length())
+    threshold = 1 << bits
+    exponent, power = 0, 1
+    while power*p <= threshold:
+        exponent += 1
+        power *= p
+
+    # Every witness r supplies two factors by 2r. The ordinary finite checks
+    # cover earlier powers through 10^14. One stock count covers the gap.
+    stream = companions(p)
+    for _ in range((exponent+1)//2):
+        last = next(stream)
+    assert 2*last < PREDECESSOR_LIMIT**2, (p, last)
+    return last
+
+
 def check():
     # For 3 use x(4)=60, x(7)/x(6)=9, and the primes 7 modulo 15 above 7.
     threes = [4, 7, 7] + [r for r in range(22, 1000, 15) if prime(r)]
@@ -59,10 +79,15 @@ def check():
     while 3**exponent <= (1 << 34):
         assert sum(r < 3**exponent for r in threes) >= exponent
         exponent += 1
+    x = 1
+    for n in range(2, 54):
+        x *= 2 + n//gcd(n, x)
+    assert x % 1155 == 0
     count = 0
     twin_count = 0
     largest_witness = 0
     largest_twin_witness = 0
+    largest_supply_witness = 0
     for p in divisors:
         if p <= 3:
             continue
@@ -82,7 +107,7 @@ def check():
         twin = infinite and p != 7 and bool(small[p-2])
         phi = 2*(p-1)
         threshold = PREDECESSOR_LIMIT**2
-        if infinite:
+        if p <= SINGLE_CLASS_LIMIT:
             threshold = max(threshold, 1 << max(34, (phi+39)//40))
         if twin and p != 5:
             assert first == p-2
@@ -107,12 +132,17 @@ def check():
                     largest_twin_witness = max(largest_twin_witness,r)
             power *= p
             required += 1
+        if SINGLE_CLASS_LIMIT < p <= TWIN_LIMIT:
+            largest_supply_witness = max(largest_supply_witness, check_companion_supply(p))
         twin_count += twin
     counts = [(occurrence_count(p),p) for p in divisors if 5 <= p <= TWIN_LIMIT]
-    assert len(counts) == 3567 and sum(k == 0 for k,_ in counts) == 514
-    assert max(k for k,_ in counts) == 86 and occurrence_count(9349) == 86
+    assert len(counts) == 9590 and twin_count == 1223
+    assert sum(k == 0 for k,_ in counts) == twin_count
+    assert max(counts) == (104, 61729)
+    print(len(counts), "permanent labels; maximum multiplicity and label", max(counts))
+    print("Largest companion used for the extended range:", largest_supply_witness)
     print(f'{count} primes from 5 through {PREDECESSOR_LIMIT}; largest first witness {largest_witness}.')
-    print(f'{twin_count} eligible upper twin primes through {TWIN_LIMIT}; largest additional witness {largest_twin_witness}.')
+    print(f'{twin_count} eligible upper twin primes through {TWIN_LIMIT}; largest ordinary twin deadline witness {largest_twin_witness}.')
 
 
 if __name__ == '__main__':
