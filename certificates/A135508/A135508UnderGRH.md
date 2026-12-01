@@ -51,3 +51,5 @@ In particular, under the global 1-or-prime conjecture the displayed ordinary-pri
 Lean verifies the finite equivalence between a good prefix and the ordinary-prime condition at every remaining square, given the small-base and higher-power deadlines. The equivalence applies to the first failed square as well. [Formal square criterion](A135508SquareCriterion.lean)
 
 For McEachen's registered prime-index conjecture, the cube deadline excludes every composite predecessor except a product of two distinct primes. A separate finite-prefix sieve detects exactly the first failure under the same analytic hypothesis. [Prime-square obstruction and sieve](A135508McEachenFailures.md)
+
+The first two copies of each prime also suffice to reconstruct the full recurrence, with asymptotically \(3X/(2\log X)\) candidate updates through index \(X\). [Event indices, proof and verifier](A135508SparseStocks.md)
