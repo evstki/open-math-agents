@@ -4,7 +4,7 @@ For the normalized increment \(c_n=a(n-1)=n/\gcd(n,x_{n-1})\) of OEIS A135508:
 
 * Every \(c_n\) through \(n=10^{18}\) is 1 or prime.
 * McEachen’s equality \(c_q=q\) holds for every prime \(q\) such that \(q-2\) is composite and has a prime factor at most one billion. This includes every eligible prime through \(10^{18}\), and applies without an upper bound on \(q\).
-* At any index, a composite increment would have least prime factor exceeding 100,000.
+* At any index, a composite increment would have least prime factor exceeding ten million. Every smaller base prime has its complete list strictly below its own square, and that initial range has prime-only nonunit increments. [Permanent range certificate](A135508LogarithmicCertificates.md)
 * For **all 1,223 upper members \(p\le100{,}000\) of twin-prime pairs apart from 7**, no increment anywhere is divisible by \(p\). This proves the proposed permanent exclusion separately for each of these primes. For larger labels the same exclusion holds outside a set containing at most \(O_A(P/(\log P)^A)\) primes in \([P,2P]\) for every fixed \(A>0\). This exception count is measured against all primes, without assuming any lower bound on the number of twin-prime pairs.
 * Every sufficiently large index has an increment with at most four prime factors counted with multiplicity. This last assertion is pointwise and does not use a density estimate.
 

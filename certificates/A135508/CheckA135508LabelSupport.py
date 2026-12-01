@@ -17,6 +17,9 @@ def required_exponent(p):
     root = isqrt(modulus-1)+1
     bits = max(40, 4*log_bits, ceiling_quotient(phi, 50),
                ceiling_quotient(root*log_bits**3, 66))
+    if modulus >= 100_000:
+        # A lower bound sufficient for counting primes already holds at exp(40 log² q).
+        bits = min(bits, 28*log_bits**2)
     return ceiling_quotient(bits, p.bit_length()-1)
 
 

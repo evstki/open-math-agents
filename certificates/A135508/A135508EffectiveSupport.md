@@ -2,6 +2,8 @@
 
 For any given odd prime \(p\), one can compute a stopping index \(B(p)\) such that \(p\nmid c_n\) for every \(n>B(p)\), without assuming GRH. Here \(c_n=a(n-1)\) is the normalized A135508 increment. The procedure also decides whether any given integer appears in the sequence. Its stopping index satisfies \(B(p)=O(p^{4.5})\), but computing it requires no knowledge of the implied constant. [Executable verifier](CheckA135508LabelSupport.py) · [Lean stopping lemma](LcmCompanionPrimes.lean)
 
+The prime \(2^{127}-1\) has exactly 116 occurrences, and \(2^{127}+1401575\) has exactly 1,340. [Full individual certificate](A135508LogarithmicCertificates.md)
+
 For example, the prime **1,009,333,111 occurs exactly 312 times**, at its first 312 positive multiples in normalized indexing. Its last occurrence is \(c_{314911930632}\). The prime **7,252,807 occurs exactly 236 times** in the infinite sequence, extending its earlier count through \(10^{14}\). [Earlier occurrence formula](A135508PrimeOccurrences.md)
 
 ## A finite list of witnesses
@@ -26,6 +28,8 @@ This gives \(p^j\mid x_{u_j}\) for \(1\le j\le K\). We may therefore take
 \]
 Indeed, if \(p\mid c_n\), some power \(p^j\) divides \(n\) and fails to divide \(x_{n-1}\). Exponents above \(K\) have already met their deadlines. For the other exponents \(n\le u_j\), so \(n\) is bounded by the largest multiple of \(p^j\) at most \(u_j\). The implementation stops the maximum calculation as soon as the power exceeds twice the largest witness. [Doubling identity](LcmPrimeDoubling.lean) · [Formal divisibility argument](LcmCompanionPrimes.lean)
 
+For \(3p\ge10^5\), the implementation also tests the smaller threshold candidate \(b=28d^2\). Its proof uses the unrounded exceptional-zero term in the explicit prime-distribution estimate. Thus only \(O(\log p)\) witnesses are needed for any large input. [Threshold proof and the 127-bit example](A135508LogarithmicCertificates.md)
+
 ## Size and use of the bound
 
 Put \(L=4.5\). Meng’s least-prime theorem for moduli with bounded cubic part gives \(u_j\ll(p(j+1))^L\) uniformly. To see this, choose a prime \(s\) between \(2(j+2)\) and \(8(j+2)\) distinct from \(p\), using Bertrand's postulate twice. The resulting modulus \(3ps\) is squarefree. The progression modulo \(3p\) splits into \(s-1\) reduced classes modulo \(3ps\). The least primes supplied in these classes are distinct, and after discarding 5 enough remain to reach \(r_{\lceil j/2\rceil}\). For sufficiently large \(p\), \(p^j>u_j\) simultaneously for all \(j\ge5\): the inequality holds at 5 since \(5>L\), and \(p^j/(j+1)^L\) increases for \(j\ge5\). The first four terms each give \(O(p^L)\). This proves the claimed size bound for this particular algorithm. [Meng, bounded cubic part theorem](https://arxiv.org/pdf/1010.3544)
@@ -49,6 +53,8 @@ Each term divides its successor. Indeed \(m\mid d_1\), and the update preserves 
 For odd \(m\), the stopping bound of any prime factor of \(m\) turns this construction into a finite decision test. Until a fixed point is reached the current index at least doubles, so there are at most \(1+\lfloor\log_2 B\rfloor\) tested indices up to a bound \(B\ge1\). This counts the candidate indices only. Computing \(x_{d_j-1}\) can still require the intervening recurrence terms. For prime labels the candidates are successive powers of that prime. [Prime-power first-occurrence criterion](A135508PrimeOccurrences.md)
 
 ## Numerical certificates
+
+The following figures are from the original longer certificates. The current implementation also evaluates the shorter bound.
 
 | Prime label | Companions used | Largest companion | Upper bound on the last divisible index | Exact number of occurrences |
 |---:|---:|---:|---:|---:|
