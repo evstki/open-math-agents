@@ -115,3 +115,5 @@ Prime increments, meanwhile, occur at least \((1-o(1))X\log\log X/\log X\) times
 In a finite cross-check, the recurrence had no composite increment through index 2,000,000. For all 4,965 primes between 1,000 and 50,000, the first-entry rule predicted the observed first entry through time \(40q\), including absence through that time. The computation maintained the prime exponents of the cumulative product and compared them with the exact integer recurrence through index 1,000.
 
 Summing the contributions of the fixed cofactors gives an unconditional asymptotic for every positive moment. In particular the mean increment through index \(X\) is asymptotic to \(\pi^2 X/(12\log X)\). [Moment formula, residue classes and fixed shifts](A135508Moments.md)
+
+At an arbitrary finite horizon, a separate unconditional algorithm reconstructs all increments from ordinary prime updates and a set of state-dependent updates of size \(O_H(X/(\log X)^H)\) for every fixed \(H>0\). [Finite-horizon reconstruction](A135508FiniteEvents.md)
