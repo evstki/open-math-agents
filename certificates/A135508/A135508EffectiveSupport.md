@@ -1,6 +1,6 @@
 # A finite search for all occurrences of an A135508 label
 
-For any given odd prime \(p\), one can compute a stopping index \(B(p)\) such that \(p\nmid c_n\) for every \(n>B(p)\), without assuming GRH. Here \(c_n=a(n-1)\) is the normalized A135508 increment. The procedure also decides whether any given integer appears in the sequence. Its stopping index satisfies \(B(p)=O(p^{5.18})\), but computing it requires no knowledge of the implied constant. [Executable verifier](CheckA135508LabelSupport.py) · [Lean stopping lemma](LcmCompanionPrimes.lean)
+For any given odd prime \(p\), one can compute a stopping index \(B(p)\) such that \(p\nmid c_n\) for every \(n>B(p)\), without assuming GRH. Here \(c_n=a(n-1)\) is the normalized A135508 increment. The procedure also decides whether any given integer appears in the sequence. Its stopping index satisfies \(B(p)=O(p^{4.5})\), but computing it requires no knowledge of the implied constant. [Executable verifier](CheckA135508LabelSupport.py) · [Lean stopping lemma](LcmCompanionPrimes.lean)
 
 For example, the prime **1,009,333,111 occurs exactly 312 times**, at its first 312 positive multiples in normalized indexing. Its last occurrence is \(c_{314911930632}\). The prime **7,252,807 occurs exactly 236 times** in the infinite sequence, extending its earlier count through \(10^{14}\). [Earlier occurrence formula](A135508PrimeOccurrences.md)
 
@@ -28,9 +28,25 @@ Indeed, if \(p\mid c_n\), some power \(p^j\) divides \(n\) and fails to divide \
 
 ## Size and use of the bound
 
-Put \(L=5.18\). The effective least-prime theorem gives \(u_j\ll(p(j+1))^L\) uniformly. To see this, choose a prime \(s\) between \(2(j+2)\) and \(8(j+2)\) distinct from \(p\), using Bertrand's postulate twice. The progression modulo \(3p\) splits into \(s-1\) reduced classes modulo \(3ps\). The least primes supplied in these classes are distinct, and after discarding 5 enough remain to reach \(r_{\lceil j/2\rceil}\). For sufficiently large \(p\), \(p^j>u_j\) simultaneously for all \(j\ge6\): the inequality holds at 6 since \(6>L\), and \(p^j/(j+1)^L\) increases for \(j\ge6\). The first five terms each give \(O(p^L)\). This proves the claimed size bound for this particular algorithm. [Xylouris, Theorem 1.1](https://www.impan.pl/shop/en/publication/transaction/download/product/83078)
+Put \(L=4.5\). Meng’s least-prime theorem for moduli with bounded cubic part gives \(u_j\ll(p(j+1))^L\) uniformly. To see this, choose a prime \(s\) between \(2(j+2)\) and \(8(j+2)\) distinct from \(p\), using Bertrand's postulate twice. The resulting modulus \(3ps\) is squarefree. The progression modulo \(3p\) splits into \(s-1\) reduced classes modulo \(3ps\). The least primes supplied in these classes are distinct, and after discarding 5 enough remain to reach \(r_{\lceil j/2\rceil}\). For sufficiently large \(p\), \(p^j>u_j\) simultaneously for all \(j\ge5\): the inequality holds at 5 since \(5>L\), and \(p^j/(j+1)^L\) increases for \(j\ge5\). The first four terms each give \(O(p^L)\). This proves the claimed size bound for this particular algorithm. [Meng, bounded cubic part theorem](https://arxiv.org/pdf/1010.3544)
 
 For an arbitrary odd integer \(v>1\), any odd prime factor \(p\mid v\) gives a stopping index for appearances of \(v\). The earlier strong deadlines for 3 and the initial terms show that 3 divides an increment only at index 3. For \(p\ge5\) apply the algorithm and iterate the exact recurrence through \(B(p)\) if needed. The increment 1 occurs, and the only even value is 2. Thus membership in the set of values is decidable for every positive integer. This individual decision does not settle the universal 1-or-prime conjecture. [Small-prime deadlines](A135508PrimeFactorDeadlines.md) · [Cloitre, Proposition 6.5](https://arxiv.org/html/2510.18891)
+
+The verifier uses the occurrence shortcut whenever \(B(p)\le10^{18}\). It also uses the all-index result through 100,000 and the four copies stocked before the square for \(100{,}000<p\le10^9\) when \(B(p)<p^5\). [Proof through the new endpoint](A135508Billion.md)
+
+## Divisors of increments and their first occurrences
+
+For every integer \(m>1\), **if any increment is divisible by \(m\), the first such increment equals \(m\)**. Its index divides every index with an increment divisible by \(m\). In particular the set of values of A135508 is closed under divisors, since 1 also occurs. More locally, if \(m\mid c_n\), then \(c_d=m\) at some divisor \(d\mid n\). This holds for composite labels as well as primes and uses only persistence of the product. [Lean theorems on gcd and first occurrences](LcmCompanionPrimes.lean)
+
+To see the index divisibility, take two indices \(i,n\) with \(m\mid c_i,c_n\), let \(d=\gcd(i,n)\), and write \(g_j=\gcd(x_{j-1},j)\). Since \(m\mid d\), we have \(d\ge2\), and persistence gives \(g_d\mid g_i,g_n\). Thus \(m g_d\) divides both \(i\) and \(n\), hence divides \(d\). This says \(m\mid c_d\). Taking \(i\) to be the first divisible index forces \(d=i\). Now \(e=m g_i\) divides \(i\) and \(g_e\mid g_i\), so \(m g_e\mid e\) and \(m\mid c_e\). Minimality again forces \(e=i\), proving \(c_i=m\).
+
+One can construct the first index using gcds. Start at \(d_0=m\) and set
+\[
+d_{j+1}=m\gcd(x_{d_j-1},d_j).
+\]
+Each term divides its successor. Indeed \(m\mid d_1\), and the update preserves divisibility between indices at least 2. A fixed point is exactly an index with \(c_{d_j}=m\). If any index \(n\) satisfies \(m\mid c_n\), then \(d_0\mid n\) and induction gives \(d_{j+1}\mid m g_n\mid n\). The iteration therefore reaches a fixed point dividing every such \(n\), necessarily the first occurrence. Every prime factor of this first index divides \(m\), because each update multiplies \(m\) by a divisor of the current index.
+
+For odd \(m\), the stopping bound of any prime factor of \(m\) turns this construction into a finite decision test. Until a fixed point is reached the current index at least doubles, so there are at most \(1+\lfloor\log_2 B\rfloor\) tested indices up to a bound \(B\ge1\). This counts the candidate indices only. Computing \(x_{d_j-1}\) can still require the intervening recurrence terms. For prime labels the candidates are successive powers of that prime. [Prime-power first-occurrence criterion](A135508PrimeOccurrences.md)
 
 ## Numerical certificates
 

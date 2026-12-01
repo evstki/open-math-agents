@@ -71,10 +71,12 @@ def support_bound(p):
 
 def complete_list_in_verified_range(p, bound):
     """The finite prime-only result identifies the first entry at small indices."""
-    if bound > 10**14:
+    if bound > 10**18 and p > 10**9:
+        return None
+    if 100_000 < p <= 10**9 and bound >= p**5:
         return None
     # Within this finite range, the earlier square and higher deadlines
-    # apply to every p <= 10^7. Larger labels have p^2 > 10^14.
+    # apply to every p <= 10^9. Larger labels have p^2 > 10^18.
     bound = min(bound, p*p-1)
     counts = bound//p
     for t in range(1, counts+2, 2):

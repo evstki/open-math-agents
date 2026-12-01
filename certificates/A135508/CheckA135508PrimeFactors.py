@@ -4,6 +4,7 @@ from math import gcd, isqrt
 PREDECESSOR_LIMIT = 10_000_000
 SINGLE_CLASS_LIMIT = 33_333
 TWIN_LIMIT = 100_000
+OCCURRENCE_LIMIT = 1_000_000_000
 
 
 def primes_through(limit):
@@ -42,9 +43,9 @@ def companions(p):
 
 
 def occurrence_count(p):
-    """Count appearances through 10^14, and at all indices if p <= TWIN_LIMIT."""
-    if not (5 <= p <= PREDECESSOR_LIMIT and small[p]):
-        raise ValueError('expected a prime from 5 through ten million')
+    """Count appearances through 10^25, and at all indices if p <= TWIN_LIMIT."""
+    if not (5 <= p <= OCCURRENCE_LIMIT and prime(p)):
+        raise ValueError('expected a prime from 5 through one billion')
     for t in range(1, p+2, 2):
         r = t*p-2
         if prime(r) and not prime(r-2):

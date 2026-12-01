@@ -284,4 +284,125 @@ theorem exclude_of_two_initial_deadlines {p : ℕ} (hp : p.Prime)
     · exact hsq
   · exact htail k h
 
+
+/-- At a pure power the prime divides the increment exactly when its stock is insufficient. -/
+theorem dvd_at_pure_power {p : ℕ} (hp : p.Prime) (k : ℕ) :
+    p ∣ c (p^k) ↔ ¬ p^k ∣ x (p^k-1) := by
+  constructor
+  · intro hd hx
+    unfold c at hd
+    rw [Nat.gcd_eq_right hx,Nat.div_self (pow_pos hp.pos _)] at hd
+    exact hp.not_dvd_one hd
+  · intro hn
+    obtain ⟨t,ht,he⟩ := (Nat.dvd_prime_pow hp).mp (Nat.gcd_dvd_right (x (p^k-1)) (p^k))
+    have hlt : t < k := by
+      by_contra! h
+      have heq : t = k := by omega
+      exact hn (Nat.gcd_eq_right_iff_dvd.mp (heq ▸ he))
+    unfold c
+    rw [he,Nat.pow_div ht hp.pos]
+    exact dvd_pow_self p (by omega)
+
+/-- The first increment divisible by a prime is that prime itself at an exact power of it. -/
+theorem first_divisible_is_label {p n : ℕ} (hp : p.Prime) (hn : 0 < n) (hd : p ∣ c n)
+    (hfirst : ∀ i, 0 < i → i < n → ¬ p ∣ c i) :
+    ∃ k : ℕ, 1 ≤ k ∧ n = p^k ∧ c n = p := by
+  obtain ⟨k,hk,hkn,hx⟩ := deficient_power hn hp hd
+  have hle := Nat.le_of_dvd hn hkn
+  have h2 : 2 ≤ p^k := hp.two_le.trans (by simpa using pow_le_pow_right₀ hp.one_le hk)
+  have heq : n = p^k := by
+    by_contra! h
+    apply hfirst (p^k) (pow_pos hp.pos k) (by omega)
+    apply (dvd_at_pure_power hp k).2
+    exact fun h => hx (h.trans (x_dvd_of_le (by omega) (by omega)))
+  subst n
+  obtain ⟨t,ht,he⟩ := (Nat.dvd_prime_pow hp).mp (Nat.gcd_dvd_right (x (p^k-1)) (p^k))
+  have hlt : t < k := by
+    by_contra! h
+    have e : t = k := by omega
+    exact hx (Nat.gcd_eq_right_iff_dvd.mp (e ▸ he))
+  have hgap : k-t = 1 := by
+    by_contra! hgap
+    have hs : t+1 < k := by omega
+    have hslt := Nat.pow_lt_pow_right hp.one_lt hs
+    have hsmall : 2 ≤ p^(t+1) :=
+      hp.two_le.trans (by simpa using pow_le_pow_right₀ hp.one_le (show 1 ≤ t+1 by omega))
+    have hbefore : p^(t+1) ∣ x (p^(t+1)-1) := by
+      by_contra h
+      exact hfirst _ (by omega) hslt ((dvd_at_pure_power hp _).2 h)
+    have hstock := hbefore.trans (x_dvd_of_le (by omega) (show p^(t+1)-1 ≤ p^k-1 by omega))
+    have hg := Nat.dvd_gcd hstock (pow_dvd_pow p hs.le)
+    rw [he] at hg
+    have := (Nat.pow_dvd_pow_iff_le_right hp.one_lt).mp hg
+    omega
+  refine ⟨k,hk,rfl,?_⟩
+  unfold c
+  rw [he,Nat.pow_div ht hp.pos,hgap,pow_one]
+
+
+private theorem stock_gcd_mono {i n : ℕ} (hi : 2 ≤ i) (hn : 0 < n) (hin : i ∣ n) :
+    Nat.gcd (x (i-1)) i ∣ Nat.gcd (x (n-1)) n := by
+  have hle := Nat.le_of_dvd hn hin
+  exact Nat.dvd_gcd ((Nat.gcd_dvd_left _ _).trans (x_dvd_of_le (by omega) (by omega)))
+    ((Nat.gcd_dvd_right _ _).trans hin)
+
+/-- The positive indices whose increment is divisible by m are closed under gcd. -/
+theorem dvd_at_gcd {m i n : ℕ} (hm : 2 ≤ m) (hi : 0 < i) (hn : 0 < n)
+    (hmi : m ∣ c i) (hmn : m ∣ c n) : m ∣ c (Nat.gcd i n) := by
+  let d := Nat.gcd i n
+  have hmd : m ∣ d := Nat.dvd_gcd (hmi.trans (c_dvd i)) (hmn.trans (c_dvd n))
+  have hd : 2 ≤ d := hm.trans (Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ hi) hmd)
+  apply (Nat.dvd_div_iff_mul_dvd (Nat.gcd_dvd_right _ _)).2
+  apply Nat.dvd_gcd
+  · exact (Nat.mul_dvd_mul (stock_gcd_mono hd hi (Nat.gcd_dvd_left i n)) (dvd_refl m)).trans
+      ((Nat.dvd_div_iff_mul_dvd (Nat.gcd_dvd_right _ _)).1 hmi)
+  · exact (Nat.mul_dvd_mul (stock_gcd_mono hd hn (Nat.gcd_dvd_right i n)) (dvd_refl m)).trans
+      ((Nat.dvd_div_iff_mul_dvd (Nat.gcd_dvd_right _ _)).1 hmn)
+
+/-- The first increment divisible by m equals m, and its index divides every such index. -/
+theorem first_multiple_of_label {m n : ℕ} (hm : 2 ≤ m) (hn : 0 < n) (h : m ∣ c n)
+    (hfirst : ∀ i, 0 < i → i < n → ¬ m ∣ c i) :
+    c n = m ∧ ∀ j, 0 < j → m ∣ c j → n ∣ j := by
+  let g := Nat.gcd (x (n-1)) n
+  have hg : 0 < g := Nat.gcd_pos_of_pos_right _ hn
+  have hscaled : g*m ∣ n := (Nat.dvd_div_iff_mul_dvd (Nat.gcd_dvd_right _ _)).1 h
+  have htwo : 2 ≤ g*m := hm.trans (by simpa using Nat.mul_le_mul_right m hg)
+  have heq : g*m = n := by
+    have hle := Nat.le_of_dvd hn hscaled
+    by_contra! hne
+    apply hfirst (g*m) (by omega) (by omega)
+    apply (Nat.dvd_div_iff_mul_dvd (Nat.gcd_dvd_right _ _)).2
+    exact Nat.mul_dvd_mul (stock_gcd_mono htwo hn hscaled) (dvd_refl m)
+  constructor
+  · change n / g = m
+    conv_lhs => lhs; rw [← heq]
+    exact Nat.mul_div_cancel_left _ hg
+  · intro j hj hmj
+    have hd := dvd_at_gcd hm hn hj h hmj
+    have hpos := Nat.gcd_pos_of_pos_left j hn
+    have hle := Nat.le_of_dvd hn (Nat.gcd_dvd_left n j)
+    have he : Nat.gcd n j = n := by
+      by_contra! hne
+      exact hfirst _ hpos (by omega) hd
+    exact he ▸ Nat.gcd_dvd_right n j
+
+/-- The next divisibility test for a proposed label m at index i. -/
+def nextLabelIndex (m i : ℕ) : ℕ := Nat.gcd (x (i-1)) i * m
+
+theorem nextLabelIndex_dvd {m i j : ℕ} (hi : 2 ≤ i) (hj : 0 < j) (hij : i ∣ j) :
+    nextLabelIndex m i ∣ nextLabelIndex m j :=
+  Nat.mul_dvd_mul (stock_gcd_mono hi hj hij) (dvd_refl m)
+
+theorem nextLabelIndex_fixed {m i : ℕ} (hi : 0 < i) :
+    nextLabelIndex m i = i ↔ c i = m := by
+  let g := Nat.gcd (x (i-1)) i
+  have hg : 0 < g := Nat.gcd_pos_of_pos_right _ hi
+  have he : g * c i = i := Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
+  change g*m = i ↔ c i = m
+  constructor
+  · intro h
+    exact Nat.eq_of_mul_eq_mul_left hg (he.trans h.symm)
+  · intro h
+    rwa [h] at he
+
 end LcmCompanionPrimes

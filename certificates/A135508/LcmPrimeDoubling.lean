@@ -1,4 +1,4 @@
-import LcmPrimeRepetitions
+import LcmCompanionPrimes
 
 /-! Prime-index increments persist at twice the prime in the Cloitre LCM recurrence. -/
 
@@ -153,5 +153,48 @@ theorem cube_deadline_of_square {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
   have := Nat.mul_le_mul_right (p^2) (show 3 ≤ p by omega)
   have hbig : 2*s < p^3 := by nlinarith
   omega
+
+
+/-- The verified value at r-2 suffices to decide a prime r with composite predecessor. -/
+theorem fresh_of_good_predecessor {r : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r)
+    (hc : ¬ (r-2).Prime) (hgood : c (r-2) = 1 ∨ (c (r-2)).Prime) : c r = r := by
+  apply c_eq_of_a hr.two_le (a_prime_of_not_dvd hr ?_)
+  intro h
+  have hcop := entry hr hr5 h
+  have he : c (r-2) = r-2 := by
+    unfold c
+    rw [show r-2-1 = r-3 by omega,hcop.gcd_eq_one,Nat.div_one]
+  rw [he] at hgood
+  rcases hgood with h | h
+  · omega
+  · exact hc h
+
+/-- Distinct ordinary prime companions each contribute at two disjoint indices. -/
+theorem paired_companion_supply (p N : ℕ) (s : Finset ℕ) (hN : 1 ≤ N)
+    (hs : ∀ r ∈ s, r.Prime ∧ 5 ≤ r ∧ 2*r ≤ N ∧ p ∣ r+2 ∧
+        ¬ (r-2).Prime ∧ (c (r-2) = 1 ∨ (c (r-2)).Prime)) :
+    p^(2*s.card) ∣ x N := by
+  let d := s.image (fun r => 2*r)
+  have hdis : Disjoint s d := by
+    apply Finset.disjoint_left.mpr
+    intro r hr hdr
+    obtain ⟨z,_,he⟩ := Finset.mem_image.mp hdr
+    obtain ⟨hprime,hl,_⟩ := hs r hr
+    have hd : 2 ∣ r := ⟨z,he.symm⟩
+    have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hprime).mp hd
+    omega
+  have hcard : d.card = s.card :=
+    Finset.card_image_of_injective s (fun a b (he : 2*a=2*b) => by omega)
+  have hu : (s ∪ d).card = 2*s.card := by
+    rw [Finset.card_union_of_disjoint hdis,hcard]; omega
+  rw [← hu]
+  apply LcmCompanionPrimes.power_of_indices p hN
+  intro j hj
+  rcases Finset.mem_union.mp hj with h | h
+  · obtain ⟨hr,hl,hle,hd,hc,hg⟩ := hs j h
+    exact ⟨hr.two_le,by omega,by rwa [fresh_of_good_predecessor hr hl hc hg,Nat.add_comm]⟩
+  · obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp h
+    obtain ⟨hp,hl,hle,hd,hc,hg⟩ := hs r hr
+    exact ⟨by omega,hle,by rwa [double_eq hp hl,fresh_of_good_predecessor hp hl hc hg,Nat.add_comm]⟩
 
 end LcmPrimeDoubling

@@ -7,7 +7,7 @@ Let \(x_1=1\), \(x_n=2x_{n-1}+\operatorname{lcm}(x_{n-1},n)\), and set \(c_n=n/\
 \]
 The same bound holds for the number of primes \(q\le X\) with \(q-2\) composite for which McEachen’s equality \(a(q-1)=q\) fails. In particular the terms equal to 1 or a prime have natural density one. This proves the conclusion of Cloitre's conditional Theorem 6.16 without assuming his prime-index detection hypothesis. Whether **every** term is 1 or prime, and whether **every** eligible prime satisfies McEachen's equality, remain open. [Cloitre, §§6.4–6.6](https://arxiv.org/html/2510.18891) · [Earlier unconditional prime-index lemmas](https://github.com/alchemist2014/a135508-mceachen-lean)
 
-A separate prime-power calculation covers every increment through index one hundred trillion. It also gives the complete occurrence list in the infinite sequence for each prime label up to 100,000. [Finite ranges](A135508PrimeFactorDeadlines.md) · [Prime occurrences](A135508PrimeOccurrences.md)
+A separate prime-power calculation covers every increment through normalized index \(10^{18}\). It also gives the complete occurrence list in the infinite sequence for each prime label up to 100,000. [Finite ranges](A135508Billion.md) · [Prime occurrences](A135508PrimeOccurrences.md)
 
 Bombieri–Vinogradov alone gives the intermediate composite count \(O(X(\log\log X/\log X)^2)\). The sharper bound uses Baker and Harman's lower estimate in a fixed residue class beyond square-root moduli. It also determines when almost every prime first enters the cumulative product, up to any fixed power of its logarithm times that prime.
 

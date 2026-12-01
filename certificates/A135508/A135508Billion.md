@@ -1,0 +1,23 @@
+# The 1-or-prime property through index \(10^{18}\)
+
+Write \(c_n=n/\gcd(n,x_{n-1})=a(n-1)\) and \(x_n=(2+c_n)x_{n-1}\), with \(x_1=1\). Every \(c_n\) for \(2\le n\le10^{18}\) is 1 or prime. For any prime \(q\) whose composite predecessor \(q-2\) has a prime factor at most one billion, McEachen’s equality \(c_q=q\) holds with no upper bound on \(q\). [Finite checker](CheckA135508Billion.cpp) · [Earlier deadlines](A135508PrimeFactorDeadlines.md)
+
+## Why the finite computation suffices
+
+The earlier proof gives every odd base prime \(p\le100{,}000\) the strong deadlines \(p^k\mid x_{p^k-1}\) for \(k\ge2\). It also establishes the 1-or-prime property independently through \(10^{14}\). For each remaining prime \(100{,}000<p\le10^9\), search the positive odd multipliers \(t\) for which \(r=tp-2\) is prime and \(r-2\) is composite. Take the first two such primes for every base. The checker requires every selected \(r\) to satisfy \(2r<p^2\) and \(r<10^{14}\).
+
+Each \(c_r=r\). Indeed, if the prime \(r\) had entered earlier, the entry lemma would give \(c_{r-2}=r-2\), a composite in the previously proved range. The doubling identity then gives \(c_{2r}=r\). The multiplier at each of these indices is divisible by \(p\). Distinct selected primes give disjoint pairs of indices. Consequently each base receives at least four copies of \(p\) before its square. These meet every strong deadline through \(10^{18}\): a base in this search has fourth power greater than \(10^{18}\), and a base greater than a million also has cube greater than \(10^{18}\). Lean checks the implication from the verified predecessor values and ordinary prime witnesses to this divisibility. [Paired companion lemma](LcmPrimeDoubling.lean)
+
+A composite increment in the claimed range would have a least prime factor \(p\le\sqrt n\le10^9\) and would violate a prime-power deadline. The two-adic formula handles 2. For the unbounded McEachen assertion, take the least factor \(p\) of \(q-2\). Its square is at most \(q-2\); the square deadline therefore supplies \(p\) in \(x_{q-3}\). The transfer lemma gives \(c_q=q\). [Deadline implication](LcmCompanionPrimes.lean) · [Transfer lemma](LcmPrimeRepetitions.lean)
+
+## How long the occurrence lists hold
+
+For each checked base \(100{,}000<p\le10^9\), four copies of \(p\) are already present before \(p^2\). For \(p^2\le n<p^5\), the index contains at most four copies, so \(p\nmid c_n\). Thus the list computed below the square is complete all the way through \(p^5-1\), even where the 1-or-prime property of other increments is unknown. Every such \(p^5\) exceeds \(10^{25}\). The smaller labels were already settled at all indices. In particular no first failure at a fourth or fifth power can have base \(p\le10^9\). More generally, if a base from the new search is the least prime factor of a composite increment at \(n\ge p^2\), the deadline argument gives \(n\ge p^{e+2}\) where \(e=v_p(x_{n-1})\ge4\), hence \(n\ge p^6\). For \(n<p^2\) the finite 1-or-prime theorem already applies.
+
+## Occurrence counts
+
+The [first-entry formula](A135508PrimeOccurrences.md) now holds through normalized index \(10^{25}\) for **all 50,847,532 prime labels from 5 through one billion**. For the least qualifying odd multiplier \(t\), the occurrences are exactly \(c_p,c_{2p},\ldots,c_{(t-1)p}\). There are 3,424,505 absent labels in this finite range, precisely the upper twins apart from 7. The largest multiplicity is **386**, first attained by **298,337,729**. Its last normalized index is 115,158,363,394.
+
+For that particular maximizing label, the count of 386 holds in the entire infinite sequence. A separate [finite-support calculation](CheckA135508LabelSupport.py) with \(K=437100\) used 218,550 companions through 4,553,044,555,592,831. It bounded the last possible divisible index by 117,545,065,226, within the verified prefix. No GRH assumption is used.
+
+The new search above 100,000 covered 50,837,942 bases. Each base supplied two witnesses. The largest first witness was 342,028,558,967, and the largest witness of either rank was 477,972,448,651. The sum of the 101,675,884 selected witnesses was 1,691,287,694,855,032,692. An independent implementation used a single ordinary sieve for the base primes and deterministic strong primality tests for the first twelve prime bases. It reproduced the counts, maximizer, largest witness and sum. All tested candidates were below \(10^{14}\), within the published deterministic range. The main checker uses FLINT's proved primality test. [Sorenson and Webster](https://arxiv.org/abs/1509.00864) · [FLINT guarantees](https://flintlib.org/doc/guide/correctness/guarantees.html)
