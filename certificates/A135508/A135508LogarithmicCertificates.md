@@ -2,7 +2,7 @@
 
 In A135508 every odd prime divides only finitely many increments. For a given large prime \(p\), **only \(O(\log p)\) prime witnesses are needed** to compute an unconditional last possible index for divisibility by \(p\). This counts the witnesses in the certificate. Finding them and proving their primality also take work.
 
-Two applications are exact occurrence lists in the *infinite* sequence. The prime \(2^{127}-1\) occurs exactly 116 times. For every prime label through ten million the previously known finite list is now permanent. Neither application assumes that all increments are 1 or prime. [Individual stopping algorithm](CheckA135508LabelSupport.py) · [Range verifier](CheckA135508Permanent.cpp)
+Two applications are exact occurrence lists in the *infinite* sequence. The prime \(2^{127}-1\) occurs exactly 116 times. For every prime label through one hundred million the previously known finite list is now permanent. Neither application assumes that all increments are 1 or prime. [Individual stopping algorithm](CheckA135508LabelSupport.py) · [Range verifier](CheckA135508Permanent.cpp)
 
 ## An explicit supply of primes in a reduced residue class
 
@@ -47,16 +47,19 @@ The segmented Eratosthenes sieve counts primes \(r\equiv2\bmod3\) and \(r\equiv-
 |---|---:|---:|---:|
 | \(100{,}000<p\le1{,}000{,}000\) | 68,906 | 23,164,271 | 17,970,141,467 |
 | \(1{,}000{,}000<p\le10{,}000{,}000\) | 586,081 | 222,373,287 | 216,836,472,617 |
+| \(10{,}000{,}000<p\le100{,}000{,}000\) | 5,096,876 | 2,171,342,411 | 2,895,657,114,983 |
 
-Together with the older range this gives complete occurrence lists for all 664,577 primes from 5 through ten million. Of these labels, 58,979 are absent and the largest multiplicity is 236, first attained by 7,252,807. An independently implemented odd-integer sieve reproduced both rows of the table, including their largest witnesses. [Finite census and formula](A135508Billion.md) · [Range verifier](CheckA135508Permanent.cpp)
+Together with the earlier certificates this gives complete occurrence lists for all 5,761,453 primes from 5 through one hundred million. Among them 440,311 are absent. The largest multiplicity is 276, first attained by 35,298,787. An independent odd-integer sieve reproduced the prime counts, witness totals and largest witnesses in all three intervals. [Independent verifier](VerifyA135508Permanent.cpp)
+
+To reproduce the last row, compile both range verifiers with C++17 and optimization. Run the primary verifier with arguments `10000000 100000000` and the independent verifier with `10000000 100000000 2895657114983`. For the occurrence census, run [the two-supplier verifier](CheckA135508Billion.cpp) on `100000 100000000`. It counts 439,088 absent labels in that interval, to which the earlier census contributes 1,223. [Finite census and formula](A135508Billion.md) · [Range verifier](CheckA135508Permanent.cpp)
 
 ## An effective square-only range for a first failure
 
-If the first composite increment occurs at any index up to \(10^{36}\), that index must be a **prime square**. Through \(10^{42}\), the only possibilities are prime squares and fourth powers. These are restrictions on a first counterexample. The separate square computation verifies every increment through \(10^{20}\). [Individual-term formula](A135508TenBillion.md)
+If the first composite increment occurs at any index up to \(10^{40}\), that index must be a **prime square**. Through \(10^{48}\), the only possibilities are prime squares and fourth powers. These are restrictions on a first counterexample. The separate square computation verifies every increment through \(10^{20}\). [Individual-term formula](A135508TenBillion.md)
 
-Indeed a first failure has index \(p^k\) with \(k\ge2\) and \(k\ne3\). The permanent range rules out all bases through ten million. The billion-base certificate stocked four copies before the square for the remaining bases through one billion, so they cannot fail with \(k\le5\). Their earliest remaining candidate exceeds \((10^7)^6=10^{42}\). For a base above one billion, its fourth power exceeds \(10^{36}\) and its fifth exceeds \(10^{45}\). [First-composite and cube proofs](A135508PrimeFactorDeadlines.md) · [Billion-base certificate](A135508Billion.md)
+Indeed a first failure has index \(p^k\) with \(k\ge2\) and \(k\ne3\). The permanent range rules out all bases through one hundred million. The ten-billion-base certificate stocked four copies before the square for the remaining bases through ten billion, so they cannot fail with \(k\le5\). Their earliest remaining candidate exceeds \((10^8)^6=10^{48}\). For a base above ten billion, its fourth power exceeds \(10^{40}\) and its fifth exceeds \(10^{50}\). [First-composite and cube proofs](A135508PrimeFactorDeadlines.md) · [Ten-billion-base certificate](A135508TenBillion.md)
 
-Consequently, without GRH, the conjecture through \(10^{36}\) is equivalent to the following ordinary-prime question: for every prime \(10^9<p\le10^{18}\), is there an odd \(t\le p\) for which \(tp-2\) is prime and \(tp-4\) is composite? The universal recurrence property through the endpoint supplies the prime by its first entry before the square. Conversely, at a first failed square, such a prime would occur at its own index and supply \(p\) before the square. These are the unconditional square arguments; the finite square-only range removes the need for the GRH assumption used in the global equivalence. [Square argument](A135508UnderGRH.md)
+Consequently, without GRH, the conjecture through \(10^{40}\) is equivalent to the following ordinary-prime question: for every prime \(10^{10}<p\le10^{20}\), is there an odd \(t\le p\) for which \(tp-2\) is prime and \(tp-4\) is composite? The universal recurrence property through the endpoint supplies the prime by its first entry before the square. Conversely, at a first failed square, such a prime would occur at its own index and supply \(p\) before the square. These are the unconditional square arguments; the finite square-only range removes the need for the GRH assumption used in the global equivalence. [Square argument](A135508UnderGRH.md)
 
 ## A 39-digit prime with exactly 116 occurrences
 

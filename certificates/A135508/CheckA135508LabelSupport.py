@@ -74,7 +74,7 @@ def support_bound(p):
 
 def complete_list_in_verified_range(p, bound):
     """The finite prime-only result identifies the first entry at small indices."""
-    if bound > 10**20 and p > 10**7:
+    if bound > 10**20 and p > 10**8:
         # Higher powers of larger bases are certified up to the limits below.
         if p > 10**10:
             return None
