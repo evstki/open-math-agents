@@ -571,4 +571,151 @@ theorem supplyRank_lt {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (hp11 : 11 ≤ p
     unfold supplyRank
     split <;> split <;> omega
 
+
+theorem prime_dvd_iff_stock_lt {p i : ℕ} (hp : p.Prime) (hi : 2 ≤ i) :
+    p ∣ c i ↔ (x (i-1)).factorization p < i.factorization p := by
+  have hx := (x_pos (i-1) (by omega)).ne'
+  constructor
+  · intro hd
+    obtain ⟨k,_,hid,hm⟩ := deficient_power (by omega) hp hd
+    have := (hp.pow_dvd_iff_le_factorization (by omega : i ≠ 0)).1 hid
+    have hh : ¬ k ≤ (x (i-1)).factorization p :=
+      fun h => hm ((hp.pow_dvd_iff_le_factorization hx).2 h)
+    omega
+  · intro h
+    let k := (x (i-1)).factorization p + 1
+    apply dvd_of_missing_at (p := p) (k := k) (by omega) hp
+    · exact (hp.pow_dvd_iff_le_factorization (by omega : i ≠ 0)).2 h
+    · exact Nat.pow_succ_factorization_not_dvd hx hp
+
+/-- Prime labels that can contribute to one of the arithmetic columns up to N. -/
+def columnPrimes (N : ℕ) : Finset ℕ :=
+  (Finset.Icc 11 N).filter Nat.Prime
+
+private theorem mem_columnPrimes {p N : ℕ} :
+    p ∈ columnPrimes N ↔ 11 ≤ p ∧ p ≤ N ∧ p.Prime := by
+  simp [columnPrimes,and_assoc]
+
+/-- At time i the surrogate contributes one multiplier for each predicted prime emission. -/
+def columnGain (N : ℕ) (stock : ℕ → ℕ → ℕ) (p i : ℕ) : ℕ :=
+  ∑ r ∈ columnPrimes N, if stock r (i-1) < i.factorization r then (2+r).factorization p else 0
+
+/-- The arithmetic stock agrees through the last prime-only increment, including the stock
+available immediately before a first composite. -/
+theorem column_stock_correct {N : ℕ} (stock : ℕ → ℕ → ℕ)
+    (hbase : ∀ p ∈ columnPrimes N, stock p 1 = 0)
+    (hstep : ∀ i, 2 ≤ i → i ≤ N → ∀ p ∈ columnPrimes N,
+      stock p i = stock p (i-1) + columnGain N stock p i)
+    {t : ℕ} (ht : 1 ≤ t) (hN : t ≤ N)
+    (hgood : ∀ i, 2 ≤ i → i ≤ t → c i = 1 ∨ (c i).Prime) :
+    ∀ p ∈ columnPrimes N, stock p t = (x t).factorization p := by
+  induction t, ht using Nat.le_induction with
+  | base =>
+    intro p hp
+    rw [hbase p hp]
+    simp [x]
+  | succ t ht ih =>
+    have prev := ih (by omega) (fun i hi hle => hgood i hi (by omega))
+    intro p hp
+    let i := t+1
+    have hi : 2 ≤ i := by dsimp [i]; omega
+    have htime : i-1=t := by simp [i]
+    have hstate := hgood i hi le_rfl
+    have eqv (r : ℕ) (hr : r ∈ columnPrimes N) :
+        stock r (i-1) < i.factorization r ↔ r = c i := by
+      have hrp := (mem_columnPrimes.mp hr).2.2
+      rw [htime,prev r hr,← htime,← prime_dvd_iff_stock_lt hrp hi]
+      rcases hstate with h | h
+      · rw [h]
+        exact iff_of_false hrp.not_dvd_one hrp.ne_one
+      · exact Nat.prime_dvd_prime_iff_eq hrp h
+    have hgain : columnGain N stock p i = (2+c i).factorization p := by
+      unfold columnGain
+      by_cases hc : c i ∈ columnPrimes N
+      · rw [Finset.sum_eq_single (c i)]
+        · simp [(eqv _ hc).2 rfl]
+        · intro r hr hn
+          exact if_neg (fun h => hn ((eqv r hr).1 h))
+        · simp [hc]
+      · have hsmall : c i ≤ 7 := by
+          rcases hstate with h | h
+          · omega
+          · have hle := (c_le i).trans hN
+            have hlt : c i < 11 := by
+              by_contra! hbig
+              exact hc (mem_columnPrimes.mpr ⟨hbig,hle,h⟩)
+            by_contra! hbig
+            have cases : c i = 8 ∨ c i = 9 ∨ c i = 10 := by omega
+            rcases cases with he | he | he <;> rw [he] at h <;> revert h <;> decide
+        rw [Finset.sum_eq_zero (fun r hr => ?_),Nat.factorization_eq_zero_of_not_dvd]
+        · intro hd
+          have hp11 := (mem_columnPrimes.mp hp).1
+          have := Nat.le_of_dvd (by omega : 0 < 2+c i) hd
+          omega
+        · have hn : r ≠ c i := fun h => hc (h ▸ hr)
+          exact if_neg (fun h => hn ((eqv r hr).1 h))
+    rw [hstep i hi hN p hp,htime,prev p hp,hgain,x_succ t ht,
+      Nat.factorization_mul (x_pos t ht).ne' (by omega),Finsupp.add_apply]
+
+/-- The arithmetic column deadlines characterize the full finite conjecture, given the four
+small prime deadlines (for 2, 3, 5 and 7) and the defining equations of the columns. -/
+theorem column_check_iff (N : ℕ) (stock : ℕ → ℕ → ℕ)
+    (hbase : ∀ p ∈ columnPrimes N, stock p 1 = 0)
+    (hstep : ∀ i, 2 ≤ i → i ≤ N → ∀ p ∈ columnPrimes N,
+      stock p i = stock p (i-1) + columnGain N stock p i)
+    (hsmall : ∀ p e : ℕ, p.Prime → p < 11 → p^(e+2) ≤ N → p^(e+1) ∣ x (p^(e+2)-1)) :
+    (∀ i, 2 ≤ i → i ≤ N → c i = 1 ∨ (c i).Prime) ↔
+      ∀ p ∈ columnPrimes N, ∀ e : ℕ, p^(e+2) ≤ N → e+1 ≤ stock p (p^(e+2)-1) := by
+  have large {p : ℕ} (hp : p.Prime) (e : ℕ) : 2 ≤ p^(e+2) :=
+    hp.two_le.trans (by simpa using pow_le_pow_right₀ hp.one_le (by omega : 1 ≤ e+2))
+  constructor
+  · intro hg p hp e hle
+    have hprime := (mem_columnPrimes.mp hp).2.2
+    have hlow := large hprime e
+    have ht : 1 ≤ p^(e+2)-1 := by omega
+    rw [column_stock_correct stock hbase hstep ht (by omega) (fun i hi h => hg i hi (by omega)) p hp]
+    apply (hprime.pow_dvd_iff_le_factorization (x_pos _ ht).ne').1
+    by_contra hm
+    exact (check_only_prime_powers N).1 hg p e hprime hle (square_dvd_of_missed hprime hm)
+  · intro hcheck i
+    induction i using Nat.strong_induction_on with
+    | h i ih =>
+      intro hi hin
+      by_contra! hbad
+      have hci : c i ≠ 0 := fun h => (by omega : i ≠ 0) (zero_dvd_iff.mp (h ▸ c_dvd i))
+      obtain ⟨p,e,_,hp,hle,hm⟩ := composite_power_deadline (by omega) (by omega) hbad.2
+      have hlow := large hp e
+      have ht : 1 ≤ p^(e+2)-1 := by omega
+      apply hm
+      by_cases h : p < 11
+      · exact hsmall p e hp h (by omega)
+      have hpn := Nat.le_of_dvd (pow_pos hp.pos (e+2)) (dvd_pow_self p (by omega : e+2 ≠ 0))
+      have hmem := mem_columnPrimes.mpr (show 11 ≤ p ∧ p ≤ N ∧ p.Prime from ⟨by omega,by omega,hp⟩)
+      apply (hp.pow_dvd_iff_le_factorization (x_pos _ ht).ne').2
+      rw [← column_stock_correct stock hbase hstep ht (by omega)
+        (fun j hj h => ih j (by omega) hj (by omega)) p hmem]
+      exact hcheck p hmem e (by omega)
+
+/-- Arithmetic column stocks, defined in chronological order using only prime factorizations. -/
+def arithmeticColumns (N : ℕ) : ℕ → ℕ → ℕ
+  | 0 => fun _ => 0
+  | t+1 => fun p => arithmeticColumns N t p +
+      ∑ r ∈ columnPrimes N, if arithmeticColumns N t r < (t+1).factorization r
+        then (2+r).factorization p else 0
+
+/-- A concrete finite prime-arithmetic condition equivalent to the conjecture through N
+once the four small-prime deadlines have been supplied. -/
+theorem arithmetic_columns_iff (N : ℕ)
+    (hsmall : ∀ p e : ℕ, p.Prime → p < 11 → p^(e+2) ≤ N → p^(e+1) ∣ x (p^(e+2)-1)) :
+    (∀ i, 2 ≤ i → i ≤ N → c i = 1 ∨ (c i).Prime) ↔
+      ∀ p ∈ columnPrimes N, ∀ e : ℕ, p^(e+2) ≤ N →
+        e+1 ≤ arithmeticColumns N (p^(e+2)-1) p := by
+  apply column_check_iff N (fun p i => arithmeticColumns N i p) _ _ hsmall
+  · intro p _
+    simp [arithmeticColumns]
+  · intro i hi _ p _
+    cases i with
+    | zero => omega
+    | succ i => simp [arithmeticColumns,columnGain]
+
 end LcmCompanionPrimes
