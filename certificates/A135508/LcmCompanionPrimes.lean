@@ -96,4 +96,53 @@ theorem mceachen_witness {q : ℕ} (hq : q.Prime) (hq7 : 7 ≤ q)
   have hcop := entry hq (by omega) habs
   exact hp.not_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hx hd)
 
+/-- A composite with least prime p forces a failed supply before a power of p. -/
+theorem composite_power_deadline {n : ℕ} (hn : 0 < n) (hlarge : 1 < c n) (hc : ¬ (c n).Prime) :
+    ∃ p e : ℕ, p = (c n).minFac ∧ p.Prime ∧ p^(e+2) ≤ n ∧
+      ¬ p^(e+1) ∣ x (p^(e+2)-1) := by
+  let p := (c n).minFac
+  let g := Nat.gcd (x (n-1)) n
+  let e := g.factorization p
+  have hp : p.Prime := Nat.minFac_prime (by omega)
+  have hg : 0 < g := Nat.gcd_pos_of_pos_right _ hn
+  have he : g * c n = n := Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
+  have had : p ^ e ∣ g := (hp.pow_dvd_iff_le_factorization hg.ne').mpr le_rfl
+  have hbound : p^(e+2) ≤ n := by
+    rw [pow_add,← he]
+    exact Nat.mul_le_mul (Nat.le_of_dvd hg had) (Nat.minFac_sq_le_self (by omega) hc)
+  refine ⟨p,e,rfl,hp,hbound,?_⟩
+  intro h
+  have hp2 := hp.two_le
+  have hpow : 2 ≤ p ^ (e+2) := by
+    rw [pow_succ]
+    have hpos : 0 < p ^ (e+1) := pow_pos hp.pos _
+    nlinarith
+  have hx := h.trans (x_dvd_of_le (by omega) (show p^(e+2)-1 ≤ n-1 by omega))
+  have hd : p^(e+1) ∣ n := by
+    rw [pow_succ,← he]
+    exact Nat.mul_dvd_mul had (Nat.minFac_dvd _)
+  exact Nat.pow_succ_factorization_not_dvd hg.ne' hp (Nat.dvd_gcd hx hd)
+
+/-- Any occurrence of p as a divisor of an increment requires a missed power deadline. -/
+theorem prime_power_deadline {n p : ℕ} (hn : 0 < n) (hp : p.Prime) (hd : p ∣ c n) :
+    ∃ k : ℕ, 1 ≤ k ∧ p^k ≤ n ∧ ¬ p^k ∣ x (p^k-1) := by
+  let g := Nat.gcd (x (n-1)) n
+  let e := g.factorization p
+  have hg : 0 < g := Nat.gcd_pos_of_pos_right _ hn
+  have had : p^e ∣ g := (hp.pow_dvd_iff_le_factorization hg.ne').mpr le_rfl
+  have he : g * c n = n := Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
+  have hk : p^(e+1) ∣ n := by
+    rw [pow_succ,← he]
+    exact Nat.mul_dvd_mul had hd
+  have hbound := Nat.le_of_dvd hn hk
+  refine ⟨e+1,by omega,hbound,?_⟩
+  intro h
+  have hp2 := hp.two_le
+  have hpow : 2 ≤ p^(e+1) := by
+    rw [pow_succ]
+    have hpos : 0 < p^e := pow_pos hp.pos _
+    nlinarith
+  have hx := h.trans (x_dvd_of_le (by omega) (show p^(e+1)-1 ≤ n-1 by omega))
+  exact Nat.pow_succ_factorization_not_dvd hg.ne' hp (Nat.dvd_gcd hx hk)
+
 end LcmCompanionPrimes

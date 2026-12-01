@@ -1,0 +1,47 @@
+# Prime factors that can be excluded from A135508
+
+For the normalized increment \(c_n=a(n-1)=n/\gcd(n,x_{n-1})\) of OEIS A135508:
+
+* Every \(c_n\) through \(n=10^{12}\) is 1 or prime.
+* McEachen’s equality \(c_q=q\) holds for every prime \(q\) such that \(q-2\) is composite and has a prime factor at most one million. This includes every eligible prime through \(10^{12}\), and applies without an upper bound on \(q\).
+* At any index, a composite increment would have least prime factor exceeding 33,333.
+* For **all 514 upper members \(p\le33{,}333\) of twin-prime pairs apart from 7**, no increment anywhere is divisible by \(p\). This proves the proposed permanent exclusion separately for each of these primes. For larger labels the same exclusion holds outside a set containing at most \(O_A(P/(\log P)^A)\) primes in \([P,2P]\) for every fixed \(A>0\). This exception count is measured against all primes, without assuming any lower bound on the number of twin-prime pairs.
+* Every sufficiently large index has an increment with at most five prime factors counted with multiplicity. This last assertion is pointwise and does not use a density estimate.
+
+The finite computation tests deadlines at prime powers. It does not generate a trillion recurrence terms. The all-index bounds use explicit estimates for primes in arithmetic progressions. [Exact finite verifier](CheckA135508PrimeFactors.py) · [Lean deadline lemmas](LcmCompanionPrimes.lean) · [Density argument](A135508Density.md) · [Cloitre, Remark 6.9 on permanent twin-prime exclusion](https://arxiv.org/html/2510.18891)
+
+## Two sufficient conditions before each prime power
+
+The cumulative product satisfies \(x_1=1\) and \(x_n=x_{n-1}(2+c_n)\). Let \(p\) be the least prime factor of a composite \(c_n\), and let \(e=v_p(\gcd(n,x_{n-1}))\). Because \(p\mid c_n\), we have \(e=v_p(x_{n-1})\). Also \(c_n\ge p^2\), so \(n\ge p^{e+2}\). Thus the divisibility
+\[
+ p^{k-1}\mid x_{p^k-1}\quad(2\le k,\ p^k\le n)
+\]
+rules out \(p\) as the least prime factor of a composite at \(n\): set \(k=e+2\) and use persistence of divisibility. For the stronger conclusion that \(p\) never divides an increment, it suffices to have \(p^k\mid x_{p^k-1}\) at each power, including \(k=1\). If \(p\mid c_n\), then \(p^{e+1}\mid n\), and the deadline with \(k=e+1\) contradicts \(e=v_p(x_{n-1})\). Both implications are formalized in Lean. [Certificate](LcmCompanionPrimes.lean)
+
+For \(p\ge5\), each prime \(r\ne5\) with \(r\equiv2\pmod3\) and \(r\equiv-2\pmod p\) contributes a factor \(p\) to \(x_r\), since \(c_r=r\). Different primes give separate contributions. For \(p=5\) we count the initial factor of 5 in \(x_3=20\) as well. If \(p>7\) is an upper twin, the prime \(p-2\) itself gives the first contribution before \(p\). For 3 use \(3\mid x_4\), the multiplier 9 at index 7, and all later primes congruent to 7 modulo 15. For the prime 2, the unconditional two-adic formula shows that any even increment equals 2. [Earlier transfer lemmas](LcmPrimeRepetitions.lean) · [Cloitre, Proposition 6.5](https://arxiv.org/html/2510.18891)
+
+## Finite verification and the infinite tail
+
+For each prime \(5\le p\le10^6\), the verifier enumerates the primes above in order by testing \(r=tp-2\), with \(t\) odd and \(tp\equiv1\pmod3\). It proves primality by a sieve or exact trial division. It checks every required weaker deadline with \(p^k\le 10^{12}\). There are 78,496 base primes in this range. Every one has an entry before \(p^2\), and the largest of the first witnesses used is 243,937,433. A composite \(c_n\) through the stated endpoint would have a least prime factor at most \(\sqrt n\le10^6\), which proves the first assertion. If \(p\le10^6\) is the least prime factor of a composite \(q-2\), then \(p^2\le q-2\) and \(p\mid x_{q-3}\). The prime-entry lemma therefore forces \(c_q=q\).
+
+For \(p\le33{,}333\), set \(m=3p\), \(h=\varphi(m)=2(p-1)\) for \(p\ge5\). For 3 use \(m=15\), \(h=8\). Put
+\[
+ T=2^{\max(34,\lceil h/40\rceil)}.
+\]
+The algorithm checks every weaker deadline through \(T\), and every stronger deadline through \(T\) for the stated upper twins. The largest additional twin witness it used is 146,028,557.
+
+For \(y\ge T\) and the required reduced residue class \(a\pmod m\), Bennett, Martin, O’Bryant and Rechnitzer give
+\[
+ \theta(y;m,a)\ge y/h-y/(160\log y)\ge y/(2h).
+\]
+Indeed \(3\le m\le10^5\), \(y\ge8\cdot10^9\), and \(\log y\ge h/80\). Therefore the number of contributing primes up to \(y\) is at least \(y/(2h\log y)-2\), allowing for the finite early exceptions. This exceeds \(2\log y\): at \(y=2^{34}\) one has \(\log y<24\) and \(h\le66{,}664\), and \(y/(\log y)^2\) is increasing there and thereafter. For each remaining prime power \(p^k>T\), take \(y=p^k-1\ge T\). Since \(p\ge3\), \(k\le2\log y\), so even the stronger deadline is met. This finishes the permanent exclusion for each of the 514 prime labels. [Bennett et al., explicit prime-distribution bound](https://arxiv.org/abs/1802.00085)
+
+## Pointwise bounds at arbitrary indices
+
+Let \(L=5.18\), using Xylouris’s effective bound \(P(a,m)\le C m^L\) for the least prime in a reduced residue class. There is a constant \(\gamma>0\) so that, at every sufficiently large \(n\), **no odd prime \(p\le\gamma n^{1/L}\) divides \(c_n\)**. Here is how to obtain enough separate contributing primes without assuming equidistribution for an individual large modulus. [Xylouris, Theorem 1.1](https://www.impan.pl/shop/en/publication/transaction/download/product/83078)
+
+For \(5\le p\le n^{1/(2L)}\), take a prime \(s\asymp\log n\) greater than \(4\log_2 n\), different from \(p\), using Bertrand’s postulate twice if needed. Combine the two companion congruences modulo \(3p\) with all nonzero residues modulo \(s\). The least primes in the resulting disjoint classes are all \(O((ps)^L)=O(\sqrt n(\log n)^L)<n\). Even discarding 5 leaves more than \(\log_2 n\) copies of \(p\) before the index. The same construction with modulus 15 counts copies of 3.
+
+For \(n^{1/(2L)}<p\le\gamma n^{1/L}\), fix instead a prime \(s>2L+4\). It is distinct from \(p\) for large \(n\). Choose \(\gamma\) small enough that \(C(3sp)^L<n\). The same construction yields more than \(2L\) contributing primes, while \(v_p(n)<2L\). This proves the pointwise assertion. Six odd factors exceeding \(\gamma n^{1/5.18}\) have product greater than \(n\) for all sufficiently large \(n\). Since \(c_n\mid n\) and an even increment equals 2, at most five factors can occur.
+
+Finally fix a dyadic prime-label range \([P,2P]\). The Baker–Harman argument in the density note, with modulus scale \(P\) and prime-counting endpoint \(y\asymp P^{1/0.51}\), shows that all but \(O_A(P/(\log P)^A)\) of its primes receive at least six copies by time \(y<P^2-1\). For any such large prime \(p\), this covers all indices from \(p^2\) through \((p/\gamma)^L\), since their \(p\)-adic valuation is at most six. Beyond that point the pointwise assertion applies. Thus \(p\) divides no increment at any index \(n\ge p^2\). For an upper twin other than 7, the earlier twin contribution already excludes it at every multiple of \(p\) below \(p^2\). This proves the exceptional-set estimate for permanent exclusion. [Proof of the supply estimate](A135508Density.md)

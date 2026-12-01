@@ -7,6 +7,8 @@ Let \(x_1=1\), \(x_n=2x_{n-1}+\operatorname{lcm}(x_{n-1},n)\), and set \(c_n=n/\
 \]
 The same bound holds for the number of primes \(q\le X\) with \(q-2\) composite for which McEachen’s equality \(a(q-1)=q\) fails. In particular the terms equal to 1 or a prime have natural density one. This proves the conclusion of Cloitre's conditional Theorem 6.16 without assuming his prime-index detection hypothesis. Whether **every** term is 1 or prime, and whether **every** eligible prime satisfies McEachen's equality, remain open. [Cloitre, §§6.4–6.6](https://arxiv.org/html/2510.18891) · [Earlier unconditional prime-index lemmas](https://github.com/alchemist2014/a135508-mceachen-lean)
 
+A separate prime-power calculation covers every increment through index one trillion and proves permanent exclusion for 514 upper twin primes. [Finite ranges and permanent exclusion](A135508PrimeFactorDeadlines.md)
+
 Bombieri–Vinogradov alone gives the intermediate composite count \(O(X(\log\log X/\log X)^2)\). The sharper bound uses Baker and Harman's lower estimate in a fixed residue class beyond square-root moduli. It also determines when almost every prime first enters the cumulative product, up to any fixed power of its logarithm times that prime.
 
 There are two further consequences for prime indices.
