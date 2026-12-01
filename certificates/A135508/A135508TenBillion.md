@@ -1,6 +1,6 @@
 # An individual-term formula through normalized index \(10^{20}\)
 
-Write \(c_n=a(n-1)=n/\gcd(n,x_{n-1})\) for A135508. Every \(c_n\) through \(10^{20}\) is 1 or prime. For all **455,052,509 prime labels from 5 through ten billion**, the occurrence list below the label’s square is complete through \(10^{27}\). In this range 27,412,678 of these labels never appear. The following finite results use no analytic hypothesis on Dirichlet L-functions. [Square verifier](CheckA135508SquareRange.cpp) · [Earlier finite and permanent certificates](A135508LogarithmicCertificates.md)
+Write \(c_n=a(n-1)=n/\gcd(n,x_{n-1})\) for A135508. Every \(c_n\) through \(10^{20}\) is 1 or prime. For all **455,052,509 prime labels from 5 through ten billion**, all occurrences through \(10^{35}\) are known and lie below the label’s square. In this range 27,412,678 of these labels never appear. The following finite results use no analytic hypothesis on Dirichlet L-functions. [Square verifier](CheckA135508SquareRange.cpp) · [Earlier finite and permanent certificates](A135508LogarithmicCertificates.md)
 
 ## The additional square certificates
 
@@ -13,7 +13,7 @@ For each prime \(10^9<p\le10^{10}\), the verifier finds the smallest odd \(t\) f
 
 The 404,204,977 new bases have cubes larger than \(10^{27}\). Every smaller base above ten million already has four copies before its square and hence covers all exponents through four, with fifth power exceeding \(10^{35}\). The base primes up to ten million already have all their stronger deadlines from the square onward. Thus every odd prime meets every strong deadline at a power \(p^k\le10^{20}\), \(k\ge2\). A composite value at \(n\le10^{20}\) would miss a weaker deadline at one of these powers, since its least factor is at most \(10^{10}\). The two-adic formula handles even increments. For the unbounded prime-index consequence, every prime \(s\) whose composite predecessor \(s-2\) has a factor at most ten billion satisfies \(c_s=s\), by the same transfer argument as in the earlier certificate. [Earlier range proof](A135508Billion.md) · [Lean deadline lemmas](LcmCompanionPrimes.lean)
 
-For the new bases, no \(p\) divides an increment from \(p^2\) through \(p^3-1\). Below its own square the old first-entry formula now applies to each of them. The absent labels are exactly the upper members of twin pairs except 7. A separate segmented sieve counted 455,052,511 primes and 27,412,679 twin pairs with both endpoints at most ten billion. The maximum multipliers in the table concern the restricted residue class used to establish a bound. The exact occurrence formula considers every eligible residue. [First-entry formula](A135508PrimeOccurrences.md)
+The first-witness calculation alone shows for the new bases that no \(p\) divides an increment from \(p^2\) through \(p^3-1\). Below its own square the old first-entry formula now applies to each of them. The absent labels are exactly the upper members of twin pairs except 7. A separate segmented sieve counted 455,052,511 primes and 27,412,679 twin pairs with both endpoints at most ten billion. The maximum multipliers in the table concern the restricted residue class used to establish a bound. The exact occurrence formula considers every eligible residue. [First-entry formula](A135508PrimeOccurrences.md)
 
 To reproduce the two rows, compile `CheckA135508SquareRange.cpp` with 64-bit FLINT, then run it with endpoints `1000000000 2000000000` and `2000000000 10000000000`. The independent implementation uses a full odd-number sieve and the first twelve prime Miller–Rabin bases. It reproduced all four entries in both rows. Its explicit cutoff \(10^{14}\) lies within their proved deterministic range. [Independent verifier](VerifyA135508SquareRange.cpp) · [Sorenson and Webster](https://arxiv.org/abs/1509.00864) · [FLINT guarantees](https://flintlib.org/doc/guide/correctness/guarantees.html)
 
@@ -39,3 +39,18 @@ The prime 1,336,549,603 occurs exactly 404 times in the entire sequence, ending 
 | 9,801,248,593 | 1,040 | 520 | 334,742,043,196,727 | 5,704,326,681,126 |
 
 Both upper bounds lie in the verified prefix. Independent deterministic Miller–Rabin enumeration also matched the first-entry multipliers, the number of companions and the largest companion for each label. To reproduce the certificates, run `python3 CheckA135508LabelSupport.py 1336549603 9801248593` with python-flint installed.
+
+## Two independent companions before every new square
+
+An additional search drops the restriction to one residue class modulo 3 and finds the first **two** primes \(s=tp-2\) for which \(s-2\) is composite. Both witnesses satisfy \(2s<p^2\) and \(s<10^{14}\), so the earlier finite McEachen lemma and the doubling lemma supply four factors of \(p\) before its square.
+
+| Base interval | Absent labels | Largest multiplicity | First maximizing label | Largest first companion | Largest companion of either rank | Sum of all selected companions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| \((10^9,2\cdot10^9]\) | 2,963,535 | 404 | 1,336,549,603 | 734,273,427,119 | 879,927,453,991 | 5,053,716,924,424,046,176 |
+| \((2\cdot10^9,10^{10}]\) | 21,024,638 | 524 | 9,801,248,593 | 5,145,655,511,323 | 5,616,115,443,787 | 160,873,692,557,978,692,614 |
+
+The two implementations agreed on every field in both rows, including the prime count, the number with two witnesses, and the 128-bit sum. The two counts each equal 47,374,753 in the first interval and 356,830,224 in the second. Compile the FLINT program and the independent C++17 program, then run each on `1000000000 2000000000` and `2000000000 10000000000`. The latter uses a full odd-number sieve and twelve deterministic Miller–Rabin bases below the tested cutoff. [FLINT verifier](CheckA135508Billion.cpp) · [Independent verifier](VerifyA135508TwoSuppliers.cpp)
+
+For every prime label from 5 through ten billion the entire list through normalized index \(10^{35}\) now equals its initial multiples below its square. Small bases through ten million are covered at every index. Every remaining base has four copies before its square, and its fifth power exceeds \(10^{35}\). The maximum multiplicity in this range is 524, first attained by 9,801,248,593. The absent count is 27,412,678.
+
+No base of a first composite through \(10^{40}\) can fail at its fourth power or any higher power. The completed four-copy certificates cover bases up to ten billion. For bases above ten million and up to ten billion, a first failure would therefore require exponent at least six, giving index greater than \(10^{42}\). The smaller bases are already permanently covered. For bases above ten billion, the fourth power exceeds \(10^{40}\); the cube never gives a first composite. Thus a first failure up to \(10^{40}\) must be a square, and the Lean square-stock equivalence applies before and at that first failure. Hence goodness of the entire range is equivalent to one ordinary prime supplier below each remaining square with \(10^{10}<p\le10^{20}\). The fully verified prefix still ends at \(10^{20}\). [Square criterion](A135508SquareCriterion.lean)

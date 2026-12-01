@@ -36,7 +36,7 @@ Put \(L=4.5\). Meng’s least-prime theorem for moduli with bounded cubic part g
 
 For an arbitrary odd integer \(v>1\), any odd prime factor \(p\mid v\) gives a stopping index for appearances of \(v\). The earlier strong deadlines for 3 and the initial terms show that 3 divides an increment only at index 3. For \(p\ge5\) apply the algorithm and iterate the exact recurrence through \(B(p)\) if needed. The increment 1 occurs, and the only even value is 2. Thus membership in the set of values is decidable for every positive integer. This individual decision does not settle the universal 1-or-prime conjecture. [Small-prime deadlines](A135508PrimeFactorDeadlines.md) · [Cloitre, Proposition 6.5](https://arxiv.org/html/2510.18891)
 
-The verifier uses the occurrence shortcut whenever \(B(p)\le10^{18}\). It also uses the all-index result through 100,000 and the four copies stocked before the square for \(100{,}000<p\le10^9\) when \(B(p)<p^5\). [Proof through the new endpoint](A135508Billion.md)
+The verifier uses the occurrence shortcut whenever \(B(p)\le10^{20}\). It also applies to every prime through ten million at all indices and to \(10^7<p\le10^{10}\) when \(B(p)<p^5\). [Four-copy certificate and verified prefix](A135508TenBillion.md)
 
 ## Divisors of increments and their first occurrences
 

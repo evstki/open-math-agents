@@ -3,15 +3,29 @@
 #include <cstdint>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 extern "C" int n_is_prime(unsigned long);
 using Integer = std::uint64_t;
 static_assert(sizeof(unsigned long) == sizeof(Integer));
 
-int main() {
-    constexpr Integer previous_limit = 100000;
-    constexpr Integer limit = 1000000000;
+std::string decimal(__uint128_t n) {
+    std::string digits;
+    do {
+        digits.push_back(static_cast<char>('0' + n % 10));
+        n /= 10;
+    } while (n);
+    std::reverse(digits.begin(), digits.end());
+    return digits;
+}
+
+int main(int argc, char** argv) {
+    if (argc != 1 && argc != 3) throw std::invalid_argument("give either zero or two interval endpoints");
+    const Integer previous_limit = argc == 3 ? std::stoull(argv[1]) : 100000;
+    const Integer limit = argc == 3 ? std::stoull(argv[2]) : 1000000000;
+    if (previous_limit < 100000 || limit <= previous_limit || limit > 10000000000ULL)
+        throw std::invalid_argument("expected 100000 <= low < high <= 10^10");
     constexpr Integer verified_prefix = 100000000000000ULL;
     constexpr Integer block_length = 1u << 20;
 
@@ -21,8 +35,9 @@ int main() {
     }
 
     Integer count = 0, second_companions = 0, absent = 0;
-    Integer maximum = 0, record_label = 0, largest_first = 0, largest = 0, checksum = 0;
-    for (Integer low = previous_limit+1; low <= limit; low += 2*block_length) {
+    Integer maximum = 0, record_label = 0, largest_first = 0, largest = 0;
+    __uint128_t checksum = 0;
+    for (Integer low = (previous_limit+1)|1; low <= limit; low += 2*block_length) {
         Integer size = std::min(block_length, (limit-low)/2+1);
         std::vector<char> eligible(size, 1);
         for (Integer d : divisors) {
@@ -36,7 +51,7 @@ int main() {
             Integer found = 0;
             for (Integer t = 1; found < 2; t += 2) {
                 Integer r = t*p-2;
-                if (r >= verified_prefix || 2*r >= p*p)
+                if (r >= verified_prefix || 2*r >= static_cast<__uint128_t>(p)*p)
                     throw std::runtime_error("companion search passed a certified bound");
                 if (r%3 == 0 || !n_is_prime(r)) continue;
                 if (r%3 != 2 && n_is_prime(r-2)) continue;
@@ -60,5 +75,5 @@ int main() {
               << "\nabsent " << absent << "\nmaximum " << maximum
               << "\nfirst maximizing label " << record_label
               << "\nlargest first companion " << largest_first
-              << "\nlargest companion " << largest << "\ncompanion checksum " << checksum << '\n';
+              << "\nlargest companion " << largest << "\ncompanion checksum " << decimal(checksum) << '\n';
 }

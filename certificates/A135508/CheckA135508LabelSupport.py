@@ -78,8 +78,7 @@ def complete_list_in_verified_range(p, bound):
         # Higher powers of larger bases are certified up to the limits below.
         if p > 10**10:
             return None
-        first_unchecked_power = 5 if p <= 10**9 else 3
-        if bound >= p**first_unchecked_power:
+        if bound >= p**5:
             return None
     bound = min(bound, p*p-1)
     counts = bound//p
