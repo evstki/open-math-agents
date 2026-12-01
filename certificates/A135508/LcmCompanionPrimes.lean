@@ -137,9 +137,9 @@ theorem composite_power_deadline {n : ℕ} (hn : 0 < n) (hlarge : 1 < c n) (hc :
   obtain ⟨p,e,hp,hpr,hle,_,hx⟩ := composite_deadline_with_equality hn hlarge hc
   exact ⟨p,e,hp,hpr,hle,hx⟩
 
-/-- Any occurrence of p as a divisor of an increment requires a missed power deadline. -/
-theorem prime_power_deadline {n p : ℕ} (hn : 0 < n) (hp : p.Prime) (hd : p ∣ c n) :
-    ∃ k : ℕ, 1 ≤ k ∧ p^k ≤ n ∧ ¬ p^k ∣ x (p^k-1) := by
+/-- A prime dividing an increment witnesses a power in the index still absent from the product. -/
+theorem deficient_power {n p : ℕ} (hn : 0 < n) (hp : p.Prime) (hd : p ∣ c n) :
+    ∃ k : ℕ, 1 ≤ k ∧ p^k ∣ n ∧ ¬ p^k ∣ x (n-1) := by
   let g := Nat.gcd (x (n-1)) n
   let e := g.factorization p
   have hg : 0 < g := Nat.gcd_pos_of_pos_right _ hn
@@ -148,16 +148,38 @@ theorem prime_power_deadline {n p : ℕ} (hn : 0 < n) (hp : p.Prime) (hd : p ∣
   have hk : p^(e+1) ∣ n := by
     rw [pow_succ,← he]
     exact Nat.mul_dvd_mul had hd
-  have hbound := Nat.le_of_dvd hn hk
-  refine ⟨e+1,by omega,hbound,?_⟩
-  intro h
+  exact ⟨e+1, by omega, hk, fun hx =>
+    Nat.pow_succ_factorization_not_dvd hg.ne' hp (Nat.dvd_gcd hx hk)⟩
+
+/-- Any occurrence of p as a divisor of an increment requires a missed power deadline. -/
+theorem prime_power_deadline {n p : ℕ} (hn : 0 < n) (hp : p.Prime) (hd : p ∣ c n) :
+    ∃ k : ℕ, 1 ≤ k ∧ p^k ≤ n ∧ ¬ p^k ∣ x (p^k-1) := by
+  obtain ⟨k,hk,hkn,hx⟩ := deficient_power hn hp hd
+  have hbound := Nat.le_of_dvd hn hkn
   have hp2 := hp.two_le
-  have hpow : 2 ≤ p^(e+1) := by
-    rw [pow_succ]
-    have hpos : 0 < p^e := pow_pos hp.pos _
-    nlinarith
-  have hx := h.trans (x_dvd_of_le (by omega) (show p^(e+1)-1 ≤ n-1 by omega))
-  exact Nat.pow_succ_factorization_not_dvd hg.ne' hp (Nat.dvd_gcd hx hk)
+  have hpow : 2 ≤ p^k := le_trans hp2 (by simpa using pow_le_pow_right₀ (by omega : 1 ≤ p) hk)
+  exact ⟨k,hk,hbound,fun h => hx (h.trans (x_dvd_of_le (by omega) (by omega)))⟩
+
+/-- A finite table of stock times and an infinite tail bound certify a final search index. -/
+theorem support_bound {p K B : ℕ} (hp : p.Prime) (u : ℕ → ℕ)
+    (hs : ∀ k, 1 ≤ k → k ≤ K → 1 ≤ u k ∧ p^k ∣ x (u k))
+    (hb : ∀ k, 1 ≤ k → k ≤ K → u k / p^k * p^k ≤ B)
+    (ht : ∀ k, K < k → 1 ≤ k → p^k ∣ x (p^k-1))
+    {n : ℕ} (hn : 0 < n) (hd : p ∣ c n) : n ≤ B := by
+  obtain ⟨k,hk,hkn,hx⟩ := deficient_power hn hp hd
+  by_cases h : k ≤ K
+  · obtain ⟨hu, hstock⟩ := hs k hk h
+    have hu' : n ≤ u k := by
+      by_contra! hlt
+      exact hx (hstock.trans (x_dvd_of_le hu (by omega)))
+    calc
+      n = n / p^k * p^k := (Nat.div_mul_cancel hkn).symm
+      _ ≤ u k / p^k * p^k := Nat.mul_le_mul_right _ (Nat.div_le_div_right hu')
+      _ ≤ B := hb k hk h
+  · have hp2 := hp.two_le
+    have hpow : 2 ≤ p^k := le_trans hp2 (by simpa using pow_le_pow_right₀ (by omega : 1 ≤ p) hk)
+    have hle := Nat.le_of_dvd hn hkn
+    exact (hx ((ht k (by omega) hk).trans (x_dvd_of_le (by omega) (by omega)))).elim
 
 /-- A missed deadline produces a square factor at the exact prime-power index. -/
 theorem square_dvd_of_missed {p e : ℕ} (hp : p.Prime) (hnx : ¬ p^(e+1) ∣ x (p^(e+2)-1)) :
