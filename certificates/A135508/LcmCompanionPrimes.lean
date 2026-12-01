@@ -1,0 +1,99 @@
+import LcmPrimeRepetitions
+
+/-! Finite divisibility lemmas for the companion primes in the A135508 density estimate. -/
+
+namespace LcmCompanionPrimes
+open OeisA135508 A135508Research Finset
+
+/-- Each selected index adds one copy of the divisor to the cumulative product. -/
+theorem power_of_indices (l : ℕ) {N : ℕ} (hN : 1 ≤ N) (s : Finset ℕ)
+    (hs : ∀ r ∈ s, 2 ≤ r ∧ r ≤ N ∧ l ∣ 2 + c r) : l^s.card ∣ x N := by
+  induction N, hN using Nat.le_induction generalizing s with
+  | base =>
+    have he : s = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro r hr
+      have := hs r hr
+      omega
+    simp [he]
+  | succ N hN ih =>
+    rw [x_succ N hN]
+    by_cases h : N+1 ∈ s
+    · have hsmall := ih (s.erase (N+1)) (by
+        intro r hr
+        obtain ⟨hne,hr⟩ := Finset.mem_erase.mp hr
+        exact ⟨(hs r hr).1, by have := (hs r hr).2.1; omega, (hs r hr).2.2⟩)
+      rw [← Finset.card_erase_add_one h,pow_succ]
+      exact Nat.mul_dvd_mul hsmall (hs _ h).2.2
+    · exact (ih s (by
+        intro r hr
+        have hne : r ≠ N+1 := fun e => h (e ▸ hr)
+        exact ⟨(hs r hr).1,by have := (hs r hr).2.1; omega,(hs r hr).2.2⟩)).trans
+            (Nat.dvd_mul_right _ _)
+
+/-- The primes 2 modulo 3 supply the modulus without a global prime-detection hypothesis. -/
+theorem mod_three_supply (l : ℕ) {N : ℕ} (hN : 1 ≤ N) (s : Finset ℕ)
+    (hs : ∀ r ∈ s, r.Prime ∧ r ≤ N ∧ r % 3 = 2 ∧ r ≠ 5 ∧ l ∣ r+2) :
+    l^s.card ∣ x N := by
+  apply power_of_indices l hN s
+  intro r hr
+  obtain ⟨hp,hle,hm,hn,hd⟩ := hs r hr
+  exact ⟨hp.two_le,hle,by
+    rw [c_eq_of_a hp.two_le (case_mod_three hp hm hn),Nat.add_comm]
+    exact hd⟩
+
+/-- Primes 7 modulo 15 (at least 11) supply the remaining odd modulus, 3. -/
+theorem three_supply {N : ℕ} (hN : 1 ≤ N) (s : Finset ℕ)
+    (hs : ∀ r ∈ s, r.Prime ∧ 11 ≤ r ∧ r ≤ N ∧ r % 15 = 7) : 3^s.card ∣ x N := by
+  apply power_of_indices 3 hN s
+  intro r hr
+  obtain ⟨hp,hl,hle,hm⟩ := hs r hr
+  have ha := transfer (l := 5) (N := 4) (by decide) (by decide) (by decide)
+    hp (by omega) (by omega)
+  exact ⟨hp.two_le,hle,by rw [c_eq_of_a hp.two_le ha]; omega⟩
+
+/-- A prime divisor of the normalized increment cannot be absorbed by a smaller gcd. -/
+theorem gcd_block {n l : ℕ} (hn : 0 < n) (hl : 1 < l)
+    (h : Nat.gcd (x (n-1)) n * l ∣ x (n-1)) : ¬ l ∣ c n := by
+  intro hc
+  let g := Nat.gcd (x (n-1)) n
+  have hk : g * c n = n := by
+    exact Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
+  have hk' : g*l ∣ n := hk ▸ Nat.mul_dvd_mul_left g hc
+  have hd : g*l ∣ g := Nat.dvd_gcd h hk'
+  have hg : 0 < g := Nat.gcd_pos_of_pos_right _ hn
+  have := Nat.le_of_dvd hg hd
+  nlinarith
+
+/-- If the normalized increment is composite, a missing prime power witnesses it. -/
+theorem composite_witness {n : ℕ} (hn : 0 < n) (hlarge : 1 < c n) (hc : ¬ (c n).Prime) :
+    ∃ p k : ℕ, p.Prime ∧ p^2 ≤ n ∧ p^k ∣ n ∧ ¬ p^k ∣ x (n-1) := by
+  let p := (c n).minFac
+  let g := Nat.gcd (x (n-1)) n
+  have hp : p.Prime := Nat.minFac_prime (by omega)
+  have hg : g ≠ 0 := (Nat.gcd_pos_of_pos_right _ hn).ne'
+  have he : g * c n = n := Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
+  have had : p ^ (g.factorization p) ∣ g := (hp.pow_dvd_iff_le_factorization hg).mpr le_rfl
+  have hd : p ^ (g.factorization p+1) ∣ n := by
+    rw [← he,pow_succ]
+    exact Nat.mul_dvd_mul had (Nat.minFac_dvd _)
+  refine ⟨p,g.factorization p+1,hp,(Nat.minFac_sq_le_self (by omega) hc).trans (c_le n),hd,?_⟩
+  intro hx
+  exact Nat.pow_succ_factorization_not_dvd hg hp (Nat.dvd_gcd hx hd)
+
+/-- A possible exception to McEachen has a missing prime factor of its predecessor. -/
+theorem mceachen_witness {q : ℕ} (hq : q.Prime) (hq7 : 7 ≤ q)
+    (hcomp : ¬ (q-2).Prime) (hfail : a (q-1) ≠ q) :
+    ∃ p : ℕ, p.Prime ∧ p ^ 2 ≤ q-2 ∧ p ∣ q-2 ∧ ¬ p ∣ x (q-3) := by
+  let p := (q-2).minFac
+  have hp : p.Prime := Nat.minFac_prime (by omega)
+  have hd : p ∣ q-2 := Nat.minFac_dvd _
+  refine ⟨p,hp,Nat.minFac_sq_le_self (by omega) hcomp,hd,?_⟩
+  intro hx
+  have habs : q ∣ x (q-1) := by
+    by_contra hn
+    exact hfail (a_prime_of_not_dvd hq hn)
+  have hcop := entry hq (by omega) habs
+  exact hp.not_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hx hd)
+
+end LcmCompanionPrimes
