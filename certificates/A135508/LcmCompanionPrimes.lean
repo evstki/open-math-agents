@@ -230,4 +230,36 @@ theorem first_appearance_of_deadlines {p N : ℕ} (hp : p.Prime)
   apply a_prime_of_not_dvd hp
   simpa [he] using hx
 
+/-- Once every power from the cube on meets the weak deadline, only squares need checking. -/
+theorem check_only_squares (N : ℕ)
+    (htail : ∀ p e : ℕ, p.Prime → 1 ≤ e → p^(e+2) ≤ N →
+      p^(e+1) ∣ x (p^(e+2)-1)) :
+    (∀ n, 2 ≤ n → n ≤ N → c n = 1 ∨ (c n).Prime) ↔
+      (∀ p : ℕ, p.Prime → p^2 ≤ N → ¬ p^2 ∣ c (p^2)) := by
+  constructor
+  · intro h p hp hn
+    exact (check_only_prime_powers N).mp h p 0 hp hn
+  · intro hs n hn hle
+    by_contra! hb
+    have hpos : 0 < c n := Nat.div_pos (Nat.le_of_dvd (by omega)
+      (Nat.gcd_dvd_right _ _)) (Nat.gcd_pos_of_pos_right _ (by omega))
+    obtain ⟨p,e,_,hp,hle',hx⟩ := composite_power_deadline (by omega) (by omega) hb.2
+    cases e with
+    | zero => exact hs p hp (hle'.trans hle) (square_dvd_of_missed (e := 0) hp hx)
+    | succ e => exact hx (htail p (e+1) hp (by omega) (hle'.trans hle))
+
+/-- The first two stocked powers plus strong higher deadlines exclude a label at every index. -/
+theorem exclude_of_two_initial_deadlines {p : ℕ} (hp : p.Prime)
+    (hlin : p ∣ x (p-1)) (hsq : p^2 ∣ x (p^2-1))
+    (htail : ∀ k : ℕ, 3 ≤ k → p^k ∣ x (p^k-1))
+    {n : ℕ} (hn : 0 < n) : ¬ p ∣ c n := by
+  intro hd
+  obtain ⟨k,hk,_,hx⟩ := prime_power_deadline hn hp hd
+  apply hx
+  rcases Nat.lt_or_ge k 3 with h | h
+  · rcases (show k = 1 ∨ k = 2 by omega) with rfl | rfl
+    · simpa using hlin
+    · exact hsq
+  · exact htail k h
+
 end LcmCompanionPrimes

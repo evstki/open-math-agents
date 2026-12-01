@@ -80,6 +80,16 @@ Suppose \(p^3\) were the first failure. The finite bound already gives \(p\ge11\
 
 At sufficiently large candidate indices the pointwise lower bound for \(p\) also rules out \(k\ge6\). Consequently the only asymptotic exponents requiring pointwise control for a *first* composite are **2, 4 and 5**. The square, fourth-power and fifth-power cases remain open for unrestricted prime bases.
 
+## Unconditional bounds for upper twin primes
+
+For every upper twin \(p>7\), we have \(p\nmid c_n\) at every index below \(p^3\). Indeed \(s=p-2\) supplies one copy before \(p\) and a second at \(2s<p^2\). The index valuations below the cube never exceed two. The small prime 5 was treated separately. [Lower-twin and doubling identities](LcmPrimeDoubling.lean)
+
+There is also a fixed congruence class in which **every sufficiently large upper twin is permanently excluded** without GRH. Take \(p\equiv1\pmod{35}\) and put \(s=p-2\). We prove that every \(c_{js}=s\) for \(1\le j\le6\) when \(s\ge59\). If \(s\) entered by \(6s\), its entry would occur at \(i=g(ts-2)\) with \(g=\gcd(i,x_{i-1})\), \(i\le6s\), and odd \(t\in\{1,3,5\}\). Here \(c_i=ts-2\) is odd because the only even increment is 2. At \(t=1\), the lower twin satisfies \(s\equiv2\pmod3\). Since \(3\mid c_i\) and \(9\mid x_{i-1}\), we must have \(9\mid g\), contrary to \(g\le6\). At \(t=3\), the congruence \(s\equiv-1\pmod5\) gives \(5\mid c_i\), so \(5\mid g\), contrary to \(g\le2\). At \(t=5\), use \(s\equiv-1\pmod7\) and \(7\mid x_{47}\) to get \(7\mid g\), whereas \(g=1\). Thus \(s\nmid x_{6s}\). Each cofactor from 1 through 6 divides \(x_4=60\), so the asserted six increments follow.
+
+Consequently \(p^6\mid x_{6s}\), with \(6s<p^2\), and \(p\mid x_s\) before the linear deadline. This excludes \(p\) below \(p^7\). For all sufficiently large \(p\) the unconditional last-index bound \(O(p^{5.18})\) is smaller than \(p^7\), giving permanent exclusion in this class. This assertion is uniform over the indicated twin pairs and requires no estimate for how many such pairs exist.
+
+Under GRH the higher deadlines admit explicit bounds for every odd prime. This removes the congruence condition for upper twins and reduces the 1-or-prime conjecture to a question about ordinary primes below the square. [Conditional proof](A135508UnderGRH.md)
+
 ## Consecutive pairs of repetitions
 
 There is a constant \(b>0\) such that, for every sufficiently large prime \(q\) and \(2j\le b q^{1/5.18}\),
