@@ -56,8 +56,8 @@ bool prime(U64 n) {
 int main(int argc, char** argv) {
     if (argc != 3) throw std::invalid_argument("give the two interval endpoints");
     const U64 low = std::stoull(argv[1]), high = std::stoull(argv[2]);
-    if (low < 1000000000 || high <= low || high > 10000000000ULL)
-        throw std::invalid_argument("expected 10^9 <= low < high <= 10^10");
+    if (low < 10000000 || high <= low || high > 10000000000ULL)
+        throw std::invalid_argument("expected 10^7 <= low < high <= 10^10");
     std::vector<bool> composite(high / 2 + 1, false);
     for (U64 q = 3; q <= high / q; q += 2) {
         if (composite[q / 2]) continue;

@@ -14,8 +14,8 @@ static_assert(sizeof(unsigned long) == sizeof(U64));
 int main(int argc, char** argv) {
     if (argc != 3) throw std::invalid_argument("give the two interval endpoints");
     const U64 low = std::stoull(argv[1]), high = std::stoull(argv[2]);
-    if (low < 1000000000 || high <= low || high > 1000000000000ULL)
-        throw std::invalid_argument("expected 10^9 <= low < high <= 10^12");
+    if (low < 10000000 || high <= low || high > 1000000000000ULL)
+        throw std::invalid_argument("expected 10^7 <= low < high <= 10^12");
 
     std::vector<unsigned> divisors;
     for (U64 d = 3; d*d <= high; d += 2)
