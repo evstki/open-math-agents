@@ -405,4 +405,170 @@ theorem nextLabelIndex_fixed {m i : ℕ} (hi : 0 < i) :
   · intro h
     rwa [h] at he
 
+/-- If a power divides an index but is still missing from the product, its prime divides the increment. -/
+theorem dvd_of_missing_at {i p k : ℕ} (hi : 0 < i) (hp : p.Prime)
+    (hd : p^k ∣ i) (hx : ¬ p^k ∣ x (i-1)) : p ∣ c i := by
+  let g := Nat.gcd (x (i-1)) i
+  have hg : 0 < g := Nat.gcd_pos_of_pos_right _ hi
+  have he : g * c i = i := Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
+  by_contra h
+  have hcop := (hp.coprime_iff_not_dvd.mpr h).pow_left k
+  exact hx ((hcop.dvd_of_dvd_mul_right (he ▸ hd)).trans (Nat.gcd_dvd_left _ _))
+
+/-- If p^a divides an increment, an entire initial progression of earlier indices has this property. -/
+theorem power_progression {n p a : ℕ} (hn : 0 < n) (hp : p.Prime) (ha : 0 < a)
+    (hd : p^a ∣ c n) :
+    ∃ b : ℕ, p^(b+a) ∣ n ∧
+      ∀ i, 0 < i → i ≤ n → p^(b+a) ∣ i → p^a ∣ c i := by
+  let g := Nat.gcd (x (n-1)) n
+  let b := g.factorization p
+  have hg : 0 < g := Nat.gcd_pos_of_pos_right _ hn
+  have he : g * c n = n := Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
+  have hgb : p^b ∣ g := (hp.pow_dvd_iff_le_factorization hg.ne').2 le_rfl
+  have hdn : p^(b+a) ∣ n := by
+    rw [pow_add,← he]
+    exact Nat.mul_dvd_mul hgb hd
+  have hnext : ¬ p^(b+1) ∣ x (n-1) := fun h =>
+    Nat.pow_succ_factorization_not_dvd hg.ne' hp
+      (Nat.dvd_gcd h ((pow_dvd_pow p (by omega : b+1 ≤ b+a)).trans hdn))
+  refine ⟨b,hdn,?_⟩
+  intro i hi hle hdi
+  have htwo : 2 ≤ i := hp.two_le.trans (Nat.le_of_dvd hi
+    ((dvd_pow_self p (by omega : b+a ≠ 0)).trans hdi))
+  let u := Nat.gcd (x (i-1)) i
+  have hu : 0 < u := Nat.gcd_pos_of_pos_right _ hi
+  have hui : u * c i = i := Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
+  have hub : u.factorization p ≤ b := by
+    by_contra! h
+    apply hnext
+    exact ((hp.pow_dvd_iff_le_factorization hu.ne').2 h).trans
+      ((Nat.gcd_dvd_left _ _).trans (x_dvd_of_le (by omega) (by omega)))
+  have hci : c i ≠ 0 := by intro h; rw [h,mul_zero] at hui; omega
+  apply (hp.pow_dvd_iff_le_factorization hci).2
+  have hval := (hp.pow_dvd_iff_le_factorization hi.ne').1 hdi
+  rw [← hui,Nat.factorization_mul hu.ne' hci,Finsupp.add_apply] at hval
+  omega
+
+/-- At a missed weak deadline every earlier multiple of the preceding power has the prime label
+if all previous increments were 1 or prime. -/
+theorem label_before_missed_deadline {p e : ℕ} (hp : p.Prime)
+    (hx : ¬ p^(e+1) ∣ x (p^(e+2)-1))
+    (hprior : ∀ i, 2 ≤ i → i < p^(e+2) → c i = 1 ∨ (c i).Prime)
+    {j : ℕ} (hj : 0 < j) (hlt : j < p) : c (j*p^(e+1)) = p := by
+  let i := j*p^(e+1)
+  have hpow : 0 < p^(e+1) := pow_pos hp.pos _
+  have hid : p^(e+1) ∣ i := Nat.dvd_mul_left _ _
+  have hi : 0 < i := Nat.mul_pos hj hpow
+  have ht : 2 ≤ i := hp.two_le.trans (Nat.le_of_dvd hi ((dvd_pow_self p (by omega)).trans hid))
+  have hl : i < p^(e+2) := by
+    change j*p^(e+1) < p^(e+1+1)
+    rw [pow_succ,mul_comm j]
+    exact Nat.mul_lt_mul_of_pos_left hlt hpow
+  have hd := dvd_of_missing_at hi hp hid (fun h => hx (h.trans (x_dvd_of_le (by omega) (by omega))))
+  rcases hprior i ht hl with h | h
+  · exact (hp.not_dvd_one (h ▸ hd)).elim
+  · exact ((Nat.prime_dvd_prime_iff_eq hp h).mp hd).symm
+
+/-- Least common multiple of the increments at positive divisors of n. -/
+def divisorLcm (n : ℕ) : ℕ := n.divisors.lcm c
+
+theorem divisorLcm_dvd_self {n : ℕ} : divisorLcm n ∣ n := by
+  apply Finset.lcm_dvd
+  exact fun d hd => (c_dvd d).trans (Nat.mem_divisors.mp hd).1
+
+/-- A prime power divides the divisor LCM exactly when it occurs at a pure power dividing n. -/
+theorem power_dvd_divisorLcm {n p a : ℕ} (hn : 0 < n) (hp : p.Prime) (ha : 0 < a) :
+    p^a ∣ divisorLcm n ↔ ∃ k : ℕ, p^k ∣ n ∧ p^a ∣ c (p^k) := by
+  constructor
+  · intro h
+    have hl : divisorLcm n ≠ 0 := fun he => hn.ne' (zero_dvd_iff.mp (he ▸ divisorLcm_dvd_self))
+    have hc : ∀ i ∈ n.divisors, c i ≠ 0 := by
+      intro i hi hzero
+      exact (Nat.pos_of_mem_divisors hi).ne' (zero_dvd_iff.mp (hzero ▸ c_dvd i))
+    have hv := (hp.pow_dvd_iff_le_factorization hl).mp h
+    change a ≤ (n.divisors.lcm c).factorization p at hv
+    rw [Finset.factorization_lcm hc] at hv
+    obtain ⟨i,hi,hle⟩ := (Finset.le_sup_iff ha).1 hv
+    obtain ⟨b,hdi,hprog⟩ := power_progression (Nat.pos_of_mem_divisors hi) hp ha
+      ((hp.pow_dvd_iff_le_factorization (hc i hi)).2 hle)
+    exact ⟨b+a,hdi.trans (Nat.mem_divisors.mp hi).1,
+      hprog _ (pow_pos hp.pos _) (Nat.le_of_dvd (Nat.pos_of_mem_divisors hi) hdi) dvd_rfl⟩
+  · rintro ⟨k,hd,hc⟩
+    exact hc.trans (Finset.dvd_lcm (Nat.mem_divisors.mpr ⟨hd,hn.ne'⟩))
+
+private theorem power_dvd_lcm_iff {p k m n : ℕ} (hp : p.Prime) (hm : 0 < m) (hn : 0 < n) :
+    p^k ∣ Nat.lcm m n ↔ p^k ∣ m ∨ p^k ∣ n := by
+  rw [hp.pow_dvd_iff_le_factorization (Nat.lcm_pos hm hn).ne',Nat.factorization_lcm hm.ne' hn.ne',
+    Finsupp.sup_apply,le_sup_iff,hp.pow_dvd_iff_le_factorization hm.ne',
+    hp.pow_dvd_iff_le_factorization hn.ne']
+
+/-- The divisor LCM preserves least common multiples. -/
+theorem divisorLcm_lcm {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
+    divisorLcm (Nat.lcm m n) = Nat.lcm (divisorLcm m) (divisorLcm n) := by
+  have mono {u v : ℕ} (huv : u ∣ v) (hv : 0 < v) : divisorLcm u ∣ divisorLcm v := by
+    apply Finset.lcm_dvd
+    intro i hi
+    exact Finset.dvd_lcm (Nat.mem_divisors.mpr ⟨(Nat.mem_divisors.mp hi).1.trans huv,hv.ne'⟩)
+  apply Nat.dvd_antisymm
+  · apply (Nat.dvd_iff_prime_pow_dvd_dvd ..).2
+    intro p a hp h
+    rcases Nat.eq_zero_or_pos a with rfl | ha
+    · simp
+    obtain ⟨k,hk,hc⟩ := (power_dvd_divisorLcm (Nat.lcm_pos hm hn) hp ha).1 h
+    rcases (power_dvd_lcm_iff hp hm hn).1 hk with h | h
+    · exact Nat.dvd_lcm_of_dvd_left ((power_dvd_divisorLcm hm hp ha).2 ⟨k,h,hc⟩) _
+    · exact Nat.dvd_lcm_of_dvd_right ((power_dvd_divisorLcm hn hp ha).2 ⟨k,h,hc⟩) _
+  · exact Nat.lcm_dvd (mono (Nat.dvd_lcm_left ..) (Nat.lcm_pos hm hn))
+      (mono (Nat.dvd_lcm_right ..) (Nat.lcm_pos hm hn))
+
+/-- The divisor LCM preserves greatest common divisors. -/
+theorem divisorLcm_gcd {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
+    divisorLcm (Nat.gcd m n) = Nat.gcd (divisorLcm m) (divisorLcm n) := by
+  have hg := Nat.gcd_pos_of_pos_left n hm
+  apply Nat.dvd_antisymm
+  · apply Finset.lcm_dvd
+    intro i hi
+    have h := (Nat.mem_divisors.mp hi).1
+    exact Nat.dvd_gcd (Finset.dvd_lcm (Nat.mem_divisors.mpr ⟨h.trans (Nat.gcd_dvd_left ..),hm.ne'⟩))
+      (Finset.dvd_lcm (Nat.mem_divisors.mpr ⟨h.trans (Nat.gcd_dvd_right ..),hn.ne'⟩))
+  · apply (Nat.dvd_iff_prime_pow_dvd_dvd ..).2
+    intro p a hp h
+    rcases Nat.eq_zero_or_pos a with rfl | ha
+    · simp
+    obtain ⟨j,hj,hc⟩ := (power_dvd_divisorLcm hm hp ha).1 (h.trans (Nat.gcd_dvd_left ..))
+    obtain ⟨k,hk,hd⟩ := (power_dvd_divisorLcm hn hp ha).1 (h.trans (Nat.gcd_dvd_right ..))
+    apply (power_dvd_divisorLcm hg hp ha).2
+    rcases le_total j k with h | h
+    · exact ⟨j,Nat.dvd_gcd hj ((pow_dvd_pow p h).trans hk),hc⟩
+    · exact ⟨k,Nat.dvd_gcd ((pow_dvd_pow p h).trans hj) hk,hd⟩
+
+
+/-- The order on prime labels used to compute the transfer events without circular dependencies. -/
+def supplyRank (p : ℕ) : ℕ := if p % 3 = 2 then p+3 else p
+
+/-- Each prime label supplying a factor p ≥ 11 has strictly larger rank than p. -/
+theorem supplyRank_lt {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (hp11 : 11 ≤ p)
+    (hr11 : 11 ≤ r) (hd : p ∣ r+2) : supplyRank p < supplyRank r := by
+  by_cases he : r+2 = p
+  · have nz (l : ℕ) (hl : l.Prime) (hle : 11 ≤ l) : l % 3 ≠ 0 := by
+      intro h
+      have hh := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hl).mp (Nat.dvd_of_mod_eq_zero h)
+      omega
+    have := nz r hr hr11
+    have := nz p hp hp11
+    have hrmod : r % 3 = 2 := by omega
+    have hpmod : p % 3 ≠ 2 := by omega
+    simp [supplyRank,hrmod,hpmod]
+    omega
+  · obtain ⟨t,ht⟩ := hd
+    have ht2 : 2 ≤ t := by
+      rcases t with _ | t
+      · simp at ht
+      · cases t with
+        | zero => simp_all
+        | succ t => omega
+    have hb := Nat.mul_le_mul_left p ht2
+    unfold supplyRank
+    split <;> split <;> omega
+
 end LcmCompanionPrimes

@@ -61,3 +61,20 @@ For odd \(m\), the stopping bound of any prime factor of \(m\) turns this constr
 All five bounds are below both \(p^2\) and \(10^{14}\). In this verified range every increment is 1 or prime. At a multiple of \(p\) below \(p^2\), the increment equals \(p\) exactly while \(p\) is absent from the preceding product. The first entry, if within the range, is the first prime \(tp-2\) with nonprime predecessor \(tp-4\), by the first-entry argument. That argument only needs the finite 1-or-prime and prime-index results through the index being tested, so it also applies to the four labels exceeding ten million. The table counts the resulting initial segment of multiples. [First-entry proof](A135508PrimeOccurrences.md)
 
 The Python verifier uses the proved FLINT primality test. For the 312-occurrence case, an independent Eratosthenes sieve removed every candidate divisible by a prime up to the square root of the largest witness. It reproduced all 696,092 witnesses by count and endpoint. Independent trial division gave 313 as the first qualifying odd multiplier. The normalized indices convert to OEIS indices by subtracting one. [FLINT primality guarantees](https://flintlib.org/doc/guide/correctness/guarantees.html)
+
+## The least common multiple over divisors
+
+Let \(H(n)=\operatorname{lcm}_{d\mid n}c_d\), with \(n\ge1\). Its prime factorization is determined entirely by increments at pure prime powers:
+\[
+ v_p(H(n))=\max_{0\le j\le v_p(n)}v_p(c_{p^j}).
+\]
+In particular \(H(n)\mid n\), and for all positive \(m,n\),
+\[
+ H(\gcd(m,n))=\gcd(H(m),H(n)),\qquad
+ H(\operatorname{lcm}(m,n))=\operatorname{lcm}(H(m),H(n)).
+\]
+For coprime inputs this also gives \(H(mn)=H(m)H(n)\). [Lean divisibility equivalence and both identities](LcmCompanionPrimes.lean)
+
+To see the prime-power formula, suppose \(p^a\mid c_d\) for \(a>0\) and \(d\mid n\). Set \(b=v_p(x_{d-1})\). Then \(p^{a+b}\mid d\). At **every** multiple \(i\) of \(p^{a+b}\) through \(d\), the preceding stock contains at most \(b\) copies of \(p\), so \(p^a\mid c_i\). In particular the pure power \(p^{a+b}\) is itself a witness among the divisors of \(n\). The reverse inclusion holds since every \(p^j\mid n\) is one of its divisors. The exponent on the right is a nondecreasing function of \(v_p(n)\), so it preserves both the minimum and the maximum. This gives the two identities.
+
+For example, for **every** positive integer \(n\) with all prime factors at most 100,000, \(H(n)\) equals the product of those distinct prime factors of \(n\) that appear at their own index. This includes \(2,3,7\) and, for the remaining primes, precisely those with composite predecessor \(p-2\). The complete small-prime occurrence lists show that these primes occur only as first powers in increments, and that each occurring prime appears at its own index. There is no restriction on the size of \(n\) or on its exponents. [Complete small-prime lists](A135508PrimeOccurrences.md)
