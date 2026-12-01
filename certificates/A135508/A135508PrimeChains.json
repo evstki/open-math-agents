@@ -1,0 +1,32 @@
+[
+  {
+    "h": 128,
+    "u": 23,
+    "a": 3524027,
+    "r_minus_two_divisor": 11,
+    "lucas_parameter": 4,
+    "s_base": 3,
+    "p_base": 5,
+    "ell": 3528593,
+    "d": 2161174,
+    "q_bases": [
+      3,
+      2
+    ]
+  },
+  {
+    "h": 520,
+    "u": 25,
+    "a": 17892635,
+    "r_minus_two_divisor": 7,
+    "lucas_parameter": 4,
+    "s_base": 3,
+    "p_base": 31,
+    "ell": 17903033,
+    "d": 10336915,
+    "q_bases": [
+      3,
+      2
+    ]
+  }
+]
