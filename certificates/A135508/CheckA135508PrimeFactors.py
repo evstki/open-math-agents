@@ -1,7 +1,7 @@
 """Finite companion-prime checks for the McEachen and upper-twin statements."""
 from math import isqrt
 
-PREDECESSOR_LIMIT = 1_000_000
+PREDECESSOR_LIMIT = 10_000_000
 TWIN_LIMIT = 33_333
 
 

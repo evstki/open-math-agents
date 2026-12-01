@@ -97,8 +97,8 @@ theorem mceachen_witness {q : ℕ} (hq : q.Prime) (hq7 : 7 ≤ q)
   exact hp.not_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hx hd)
 
 /-- A composite with least prime p forces a failed supply before a power of p. -/
-theorem composite_power_deadline {n : ℕ} (hn : 0 < n) (hlarge : 1 < c n) (hc : ¬ (c n).Prime) :
-    ∃ p e : ℕ, p = (c n).minFac ∧ p.Prime ∧ p^(e+2) ≤ n ∧
+private theorem composite_deadline_with_equality {n : ℕ} (hn : 0 < n) (hlarge : 1 < c n) (hc : ¬ (c n).Prime) :
+    ∃ p e : ℕ, p = (c n).minFac ∧ p.Prime ∧ p^(e+2) ≤ n ∧ (c n = p^2 ∨ p^(e+2) < n) ∧
       ¬ p^(e+1) ∣ x (p^(e+2)-1) := by
   let p := (c n).minFac
   let g := Nat.gcd (x (n-1)) n
@@ -110,7 +110,14 @@ theorem composite_power_deadline {n : ℕ} (hn : 0 < n) (hlarge : 1 < c n) (hc :
   have hbound : p^(e+2) ≤ n := by
     rw [pow_add,← he]
     exact Nat.mul_le_mul (Nat.le_of_dvd hg had) (Nat.minFac_sq_le_self (by omega) hc)
-  refine ⟨p,e,rfl,hp,hbound,?_⟩
+  have halt : c n = p^2 ∨ p^(e+2) < n := by
+    rcases eq_or_lt_of_le (Nat.minFac_sq_le_self (by omega) hc) with h | h
+    · exact Or.inl h.symm
+    · right
+      rw [pow_add,← he]
+      exact lt_of_le_of_lt (Nat.mul_le_mul_right _ (Nat.le_of_dvd hg had))
+        (Nat.mul_lt_mul_of_pos_left h hg)
+  refine ⟨p,e,rfl,hp,hbound,halt,?_⟩
   intro h
   have hp2 := hp.two_le
   have hpow : 2 ≤ p ^ (e+2) := by
@@ -122,6 +129,13 @@ theorem composite_power_deadline {n : ℕ} (hn : 0 < n) (hlarge : 1 < c n) (hc :
     rw [pow_succ,← he]
     exact Nat.mul_dvd_mul had (Nat.minFac_dvd _)
   exact Nat.pow_succ_factorization_not_dvd hg.ne' hp (Nat.dvd_gcd hx hd)
+
+/-- A composite with least prime p forces a failed supply before a power of p. -/
+theorem composite_power_deadline {n : ℕ} (hn : 0 < n) (hlarge : 1 < c n) (hc : ¬ (c n).Prime) :
+    ∃ p e : ℕ, p = (c n).minFac ∧ p.Prime ∧ p^(e+2) ≤ n ∧
+      ¬ p^(e+1) ∣ x (p^(e+2)-1) := by
+  obtain ⟨p,e,hp,hpr,hle,_,hx⟩ := composite_deadline_with_equality hn hlarge hc
+  exact ⟨p,e,hp,hpr,hle,hx⟩
 
 /-- Any occurrence of p as a divisor of an increment requires a missed power deadline. -/
 theorem prime_power_deadline {n p : ℕ} (hn : 0 < n) (hp : p.Prime) (hd : p ∣ c n) :
@@ -144,5 +158,64 @@ theorem prime_power_deadline {n p : ℕ} (hn : 0 < n) (hp : p.Prime) (hd : p ∣
     nlinarith
   have hx := h.trans (x_dvd_of_le (by omega) (show p^(e+1)-1 ≤ n-1 by omega))
   exact Nat.pow_succ_factorization_not_dvd hg.ne' hp (Nat.dvd_gcd hx hk)
+
+/-- A missed deadline produces a square factor at the exact prime-power index. -/
+theorem square_dvd_of_missed {p e : ℕ} (hp : p.Prime) (hnx : ¬ p^(e+1) ∣ x (p^(e+2)-1)) :
+    p^2 ∣ c (p^(e+2)) := by
+  let d := Nat.gcd (x (p^(e+2)-1)) (p^(e+2))
+  have hd : d ∣ p^(e+2) := Nat.gcd_dvd_right _ _
+  obtain ⟨t,ht,he⟩ := (Nat.dvd_prime_pow hp).mp hd
+  have ht' : t ≤ e := by
+    by_contra! h
+    apply hnx
+    exact (pow_dvd_pow p (show e+1 ≤ t by omega)).trans
+      (he ▸ (show d ∣ x (p^(e+2)-1) from Nat.gcd_dvd_left _ _))
+  change p^2 ∣ p^(e+2) / d
+  rw [he,Nat.pow_div ht hp.pos]
+  exact pow_dvd_pow p (by omega)
+
+/-- A composite increment forces a square divisor in an earlier increment at a pure prime power. -/
+theorem composite_at_prime_power {n : ℕ} (hn : 0 < n) (hlarge : 1 < c n) (hc : ¬ (c n).Prime) :
+    ∃ p e : ℕ, p.Prime ∧ p^(e+2) ≤ n ∧ p^2 ∣ c (p^(e+2)) := by
+  obtain ⟨p,e,_,hp,hle,hnx⟩ := composite_power_deadline hn hlarge hc
+  exact ⟨p,e,hp,hle,square_dvd_of_missed hp hnx⟩
+
+/-- Up to any N, checking only prime-power indices detects every composite increment. -/
+theorem check_only_prime_powers (N : ℕ) :
+    (∀ n, 2 ≤ n → n ≤ N → c n = 1 ∨ (c n).Prime) ↔
+      (∀ p e : ℕ, p.Prime → p^(e+2) ≤ N → ¬ p^2 ∣ c (p^(e+2))) := by
+  constructor
+  · intro h p e hp hbound hd
+    have h2 := hp.two_le
+    have hs : 2 ≤ p^(e+2) := by
+      rw [pow_succ]
+      have hpos := pow_pos hp.pos (e+1)
+      nlinarith
+    rcases h _ hs hbound with h1 | hprime
+    · rw [h1] at hd
+      have := Nat.le_of_dvd Nat.one_pos hd
+      nlinarith
+    · have hpd : p ∣ c (p^(e+2)) := (dvd_pow_self p (by decide : 2 ≠ 0)).trans hd
+      have he := (Nat.prime_dvd_prime_iff_eq hp hprime).mp hpd
+      rw [← he] at hd
+      have := Nat.le_of_dvd hp.pos hd
+      nlinarith
+  · intro h n hn hle
+    by_contra! hb
+    have hpos : 0 < c n := Nat.div_pos (Nat.le_of_dvd (by omega)
+      (Nat.gcd_dvd_right _ _)) (Nat.gcd_pos_of_pos_right _ (by omega))
+    obtain ⟨p,e,hp,hbound,hd⟩ := composite_at_prime_power (by omega) (by omega) hb.2
+    exact h p e hp (hbound.trans hle) hd
+
+/-- The first composite must equal p² at a pure power of the same prime p. -/
+theorem first_composite {n : ℕ} (hn : 0 < n) (hlarge : 1 < c n) (hc : ¬ (c n).Prime)
+    (hfirst : ∀ j, 2 ≤ j → j < n → c j = 1 ∨ (c j).Prime) :
+    ∃ p e : ℕ, p.Prime ∧ n = p^(e+2) ∧ c n = p^2 := by
+  obtain ⟨p,e,_,hp,hle,halt,hx⟩ := composite_deadline_with_equality hn hlarge hc
+  have hnlt : ¬ p^(e+2) < n := by
+    intro hlt
+    have H := (check_only_prime_powers (n-1)).mp (fun j hj h => hfirst j hj (by omega))
+    exact H p e hp (by omega) (square_dvd_of_missed hp hx)
+  exact ⟨p,e,hp,by omega,halt.resolve_right hnlt⟩
 
 end LcmCompanionPrimes

@@ -2,13 +2,15 @@
 
 For the normalized increment \(c_n=a(n-1)=n/\gcd(n,x_{n-1})\) of OEIS A135508:
 
-* Every \(c_n\) through \(n=10^{12}\) is 1 or prime.
-* McEachen’s equality \(c_q=q\) holds for every prime \(q\) such that \(q-2\) is composite and has a prime factor at most one million. This includes every eligible prime through \(10^{12}\), and applies without an upper bound on \(q\).
+* Every \(c_n\) through \(n=10^{14}\) is 1 or prime.
+* McEachen’s equality \(c_q=q\) holds for every prime \(q\) such that \(q-2\) is composite and has a prime factor at most ten million. This includes every eligible prime through \(10^{14}\), and applies without an upper bound on \(q\).
 * At any index, a composite increment would have least prime factor exceeding 33,333.
 * For **all 514 upper members \(p\le33{,}333\) of twin-prime pairs apart from 7**, no increment anywhere is divisible by \(p\). This proves the proposed permanent exclusion separately for each of these primes. For larger labels the same exclusion holds outside a set containing at most \(O_A(P/(\log P)^A)\) primes in \([P,2P]\) for every fixed \(A>0\). This exception count is measured against all primes, without assuming any lower bound on the number of twin-prime pairs.
 * Every sufficiently large index has an increment with at most five prime factors counted with multiplicity. This last assertion is pointwise and does not use a density estimate.
 
-The finite computation tests deadlines at prime powers. It does not generate a trillion recurrence terms. The all-index bounds use explicit estimates for primes in arithmetic progressions. [Exact finite verifier](CheckA135508PrimeFactors.py) · [Lean deadline lemmas](LcmCompanionPrimes.lean) · [Density argument](A135508Density.md) · [Cloitre, Remark 6.9 on permanent twin-prime exclusion](https://arxiv.org/html/2510.18891)
+The finite computation tests deadlines at prime powers. It does not generate one hundred trillion recurrence terms. The all-index bounds use explicit estimates for primes in arithmetic progressions. [Exact finite verifier](CheckA135508PrimeFactors.py) · [Lean deadline lemmas](LcmCompanionPrimes.lean) · [Density argument](A135508Density.md) · [Cloitre, Remark 6.9 on permanent twin-prime exclusion](https://arxiv.org/html/2510.18891)
+
+The finite one-witness result for base primes up to one million was already checked in the upstream project. The present computation extends that range to ten million and checks subsequent powers for the increment and permanent-exclusion statements. [Earlier upstream reduction and credited proofs](https://github.com/lefttosolve2/open-math-agents/blob/91e79f3ad4abaa8e89694a749ec7986d77b6017a/reductions/OeisA135508.conjecture.R1.H2.R1.H1.R1.lean)
 
 ## Two sufficient conditions before each prime power
 
@@ -22,7 +24,7 @@ For \(p\ge5\), each prime \(r\ne5\) with \(r\equiv2\pmod3\) and \(r\equiv-2\pmod
 
 ## Finite verification and the infinite tail
 
-For each prime \(5\le p\le10^6\), the verifier enumerates the primes above in order by testing \(r=tp-2\), with \(t\) odd and \(tp\equiv1\pmod3\). It proves primality by a sieve or exact trial division. It checks every required weaker deadline with \(p^k\le 10^{12}\). There are 78,496 base primes in this range. Every one has an entry before \(p^2\), and the largest of the first witnesses used is 243,937,433. A composite \(c_n\) through the stated endpoint would have a least prime factor at most \(\sqrt n\le10^6\), which proves the first assertion. If \(p\le10^6\) is the least prime factor of a composite \(q-2\), then \(p^2\le q-2\) and \(p\mid x_{q-3}\). The prime-entry lemma therefore forces \(c_q=q\).
+For each prime \(5\le p\le10^7\), the verifier enumerates the primes above in order by testing \(r=tp-2\), with \(t\) odd and \(tp\equiv1\pmod3\). It proves primality by a sieve or exact trial division. It checks every required weaker deadline with \(p^k\le 10^{14}\). There are 664,577 base primes in this range. Every one has an entry before \(p^2\), and the largest of the first witnesses used is 4,018,957,673. A composite \(c_n\) through the stated endpoint would have a least prime factor at most \(\sqrt n\le10^7\), which proves the first assertion. The exceptional small prime indices 2 and 3 give increments 2 and 3 directly. If \(p\le10^7\) is the least prime factor of a composite \(q-2\), then \(p^2\le q-2\) and \(p\mid x_{q-3}\). The prime-entry lemma therefore forces \(c_q=q\).
 
 For \(p\le33{,}333\), set \(m=3p\), \(h=\varphi(m)=2(p-1)\) for \(p\ge5\). For 3 use \(m=15\), \(h=8\). Put
 \[
@@ -45,3 +47,31 @@ For \(5\le p\le n^{1/(2L)}\), take a prime \(s\asymp\log n\) greater than \(4\lo
 For \(n^{1/(2L)}<p\le\gamma n^{1/L}\), fix instead a prime \(s>2L+4\). It is distinct from \(p\) for large \(n\). Choose \(\gamma\) small enough that \(C(3sp)^L<n\). The same construction yields more than \(2L\) contributing primes, while \(v_p(n)<2L\). This proves the pointwise assertion. Six odd factors exceeding \(\gamma n^{1/5.18}\) have product greater than \(n\) for all sufficiently large \(n\). Since \(c_n\mid n\) and an even increment equals 2, at most five factors can occur.
 
 Finally fix a dyadic prime-label range \([P,2P]\). The Baker–Harman argument in the density note, with modulus scale \(P\) and prime-counting endpoint \(y\asymp P^{1/0.51}\), shows that all but \(O_A(P/(\log P)^A)\) of its primes receive at least six copies by time \(y<P^2-1\). For any such large prime \(p\), this covers all indices from \(p^2\) through \((p/\gamma)^L\), since their \(p\)-adic valuation is at most six. Beyond that point the pointwise assertion applies. Thus \(p\) divides no increment at any index \(n\ge p^2\). For an upper twin other than 7, the earlier twin contribution already excludes it at every multiple of \(p\) below \(p^2\). This proves the exceptional-set estimate for permanent exclusion. [Proof of the supply estimate](A135508Density.md)
+
+## The shape of a first composite
+
+Checking only the prime-power indices through a prescribed endpoint is equivalent to checking every index. More precisely, if \(n\) is the first index with composite increment, then **\(n=p^k\) and \(c_n=p^2\)** for the same prime \(p\) and some \(k\ge2\). In the deadline proof, \(m=p^{e+2}\le n\) is itself an index with \(p^2\mid c_m\), because \(p^{e+1}\nmid x_{m-1}\). Minimality forces \(m=n\). If \(c_n>p^2\), then \(n=\gcd(n,x_{n-1})c_n>p^{e+2}\), a contradiction. [Lean equivalence and first-composite theorem](LcmCompanionPrimes.lean)
+
+The exponent \(k=3\) is impossible. The following doubling identity is useful in its own right:
+\[
+ c_{2s}=c_s\qquad\text{for every prime }s\ge5.
+\]
+If \(s\) is already present before \(s\), both increments are 1 since 2 also divides the running product. If \(s\) is absent and \(s\ge7\), an entry before \(2s\) would require a multiplier \(s\) or \(2s\). The first requires \(c_j=s-2\) at index \(j=g(s-2)\) with \(g\le2\). Absence at \(s-1\) implies that \(s-2\) and \(x_{s-3}\) have a common odd divisor: otherwise the multiplier at \(s-2\) would already equal \(s\). The common divisor divides \(g\), a contradiction. A multiplier \(2s\) would require \(c_j=2s-2\) at \(j=2s-2\), impossible since the index and the preceding product are both even. The case \(s=5\) is direct. [Lean doubling identity](LcmPrimeDoubling.lean)
+
+Suppose \(p^3\) were the first failure. The finite bound already gives \(p\ge11\). At \(p^2\), the increment was 1 or prime, so \(p\mid x_{p^2-1}\). Some earlier multiplier therefore has the form \(2+s\) divisible by \(p\), with \(s=c_j\) at an index \(j<p^2\). The value \(s\) is prime since all previous increments were 1 or prime, and \(p>3\) rules out 1. We claim \(c_s=s\). If \(s=p-2\), use the unconditional lower-twin lemma. Otherwise \(s\ge p\), and if \(s\) already divided \(x_{s-1}\), its appearance in \(c_j\) would force \(s^2\mid j\), impossible since \(j<p^2\le s^2\). Doubling now gives two distinct multipliers \(2+s\) at \(s\) and \(2s<p^3\). Hence \(p^2\mid x_{p^3-1}\), and the cube increment divides \(p\). [Lean cube-deadline proof](LcmPrimeDoubling.lean)
+
+At sufficiently large candidate indices the pointwise lower bound for \(p\) also rules out \(k\ge6\). Consequently the only asymptotic exponents requiring pointwise control for a *first* composite are **2, 4 and 5**. The square, fourth-power and fifth-power cases remain open for unrestricted prime bases.
+
+## Consecutive pairs of repetitions
+
+There is a constant \(b>0\) such that, for every sufficiently large prime \(q\) and \(2j\le b q^{1/5.18}\),
+\[
+ c_{(2j-1)q}=c_{2jq}\in\{1,q\}.
+\]
+In this range the pairs equal to \(q\) form an initial segment, possibly empty.
+
+Put \(C=\lfloor bq^{1/L}\rfloor\), \(L=5.18\), and choose \(b\) sufficiently small. The pointwise construction applied at scale \(q/2\) stocks in \(x_{\lfloor q/2\rfloor}\) a power exceeding \(2C\) of every prime \(\ell\le2C\). For small odd primes the construction supplied more than \(\log_2(q/2)\) copies. For the larger odd primes it supplied more than \(2L\) copies of primes exceeding \((q/2)^{1/(2L)}\). For 2 use the two-adic formula. In particular every \(k\le C\) divides this product.
+
+If \(q\) first enters through a multiplier \(tq\) at an index \(i\le Cq\), put \(d=tq-2\). Then \(i=gd\), where \(g=\gcd(i,x_{i-1})\le2C\). The integer \(d\ge q-2\) is odd, since the only even increment is 2. Thus \(t\) is odd. If \(d\) and \(x_{d-1}\) had a common prime factor \(\ell\), this prime would divide \(g\), hence \(\ell\le2C\). Because \(\ell\mid c_i\), its entire power in \(x_{i-1}\) divides \(g\), but that power exceeds \(2C\). Thus \(c_d=d\), so \(q\) enters already at \(d=tq-2\). Minimality gives \(i=d\).
+
+At each earlier multiple \(kq\), the increment is \(q\) since \(k\) is stocked and \(q\) is absent. At subsequent multiples through \(Cq\), it is 1 since both \(k\) and \(q\) are stocked and coprime. A transition at \(tq-2\) with odd \(t\) occurs before an odd multiple, leaving each consecutive pair intact. If there is no entry in the range, all pairs equal \(q\). The analytic estimate for the growing range is a written proof. The first pair for every prime \(q\ge5\) is also formalized in Lean.
