@@ -52,7 +52,7 @@ Together with the older range this gives complete occurrence lists for all 664,5
 
 ## An effective square-only range for a first failure
 
-If the first composite increment occurs at any index up to \(10^{36}\), that index must be a **prime square**. Through \(10^{42}\), the only possibilities are prime squares and fourth powers. These are restrictions on a first counterexample. Full verification of every index still ends at \(10^{18}\).
+If the first composite increment occurs at any index up to \(10^{36}\), that index must be a **prime square**. Through \(10^{42}\), the only possibilities are prime squares and fourth powers. These are restrictions on a first counterexample. The separate square computation verifies every increment through \(10^{20}\). [Individual-term formula](A135508TenBillion.md)
 
 Indeed a first failure has index \(p^k\) with \(k\ge2\) and \(k\ne3\). The permanent range rules out all bases through ten million. The billion-base certificate stocked four copies before the square for the remaining bases through one billion, so they cannot fail with \(k\le5\). Their earliest remaining candidate exceeds \((10^7)^6=10^{42}\). For a base above one billion, its fourth power exceeds \(10^{36}\) and its fifth exceeds \(10^{45}\). [First-composite and cube proofs](A135508PrimeFactorDeadlines.md) · [Billion-base certificate](A135508Billion.md)
 

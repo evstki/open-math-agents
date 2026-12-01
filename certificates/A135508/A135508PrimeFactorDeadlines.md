@@ -2,8 +2,8 @@
 
 For the normalized increment \(c_n=a(n-1)=n/\gcd(n,x_{n-1})\) of OEIS A135508:
 
-* Every \(c_n\) through \(n=10^{18}\) is 1 or prime.
-* McEachen’s equality \(c_q=q\) holds for every prime \(q\) such that \(q-2\) is composite and has a prime factor at most one billion. This includes every eligible prime through \(10^{18}\), and applies without an upper bound on \(q\).
+* Every \(c_n\) through \(n=10^{20}\) is 1 or prime. [Finite range proof](A135508TenBillion.md)
+* McEachen’s equality \(c_q=q\) holds for every prime \(q\) such that \(q-2\) is composite and has a prime factor at most ten billion. This includes every eligible prime through \(10^{20}\), and applies without an upper bound on \(q\).
 * At any index, a composite increment would have least prime factor exceeding ten million. Every smaller base prime has its complete list strictly below its own square, and that initial range has prime-only nonunit increments. [Permanent range certificate](A135508LogarithmicCertificates.md)
 * For **all 1,223 upper members \(p\le100{,}000\) of twin-prime pairs apart from 7**, no increment anywhere is divisible by \(p\). This proves the proposed permanent exclusion separately for each of these primes. For larger labels the same exclusion holds outside a set containing at most \(O_A(P/(\log P)^A)\) primes in \([P,2P]\) for every fixed \(A>0\). This exception count is measured against all primes, without assuming any lower bound on the number of twin-prime pairs.
 * Every sufficiently large index has an increment with at most four prime factors counted with multiplicity. This last assertion is pointwise and does not use a density estimate.
@@ -121,3 +121,5 @@ If \(q\) first enters through a multiplier \(tq\) at an index \(i\le Cq\), put \
 At each earlier multiple \(kq\), the increment is \(q\) since \(k\) is stocked and \(q\) is absent. At subsequent multiples through \(Cq\), it is 1 since both \(k\) and \(q\) are stocked and coprime. A transition at \(tq-2\) with odd \(t\) occurs before an odd multiple, leaving each consecutive pair intact. If there is no entry in the range, all pairs equal \(q\). The analytic estimate for the growing range is a written proof. The first pair for every prime \(q\ge5\) is also formalized in Lean.
 
 At any putative first failure \(p^k\), every preceding positive multiple of \(p^{k-1}\) has increment exactly \(p\). An arithmetic test can now recover the first failed deadline through any finite endpoint by processing prime labels in descending twin-prime blocks. [Proof and checker](A135508PrimeColumns.md)
+
+For any \(m>1\), divisibility \(m\mid c_n\) before \(m\) times its least prime factor forces \(c_m=m\) and divisibility at every intervening multiple of \(m\). This gives a longer paired range at prime multiples and complete occurrence lists for any sufficiently large four-factor label. [Initial-segment proof](A135508InitialSegments.md)

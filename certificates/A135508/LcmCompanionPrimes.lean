@@ -718,4 +718,138 @@ theorem arithmetic_columns_iff (N : ℕ)
     | zero => omega
     | succ i => simp [arithmeticColumns,columnGain]
 
+
+/-- Below m times its least prime factor, a multiple of m in an increment forces all
+primes dividing m to be absent from the previous product. -/
+theorem coprime_stock_of_short_multiple {m n : ℕ} (hn : 0 < n)
+    (hd : m ∣ c n) (hshort : n < m*m.minFac) : m.Coprime (x (n-1)) := by
+  by_contra h
+  obtain ⟨p,hp,hpm,hpx⟩ := Nat.Prime.not_coprime_iff_dvd.mp h
+  have hpn := (hpm.trans hd).trans (c_dvd n)
+  have hpg := Nat.dvd_gcd hpx hpn
+  have he : Nat.gcd (x (n-1)) n * c n = n :=
+    Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
+  have hdiv : p*m ∣ n := he ▸ Nat.mul_dvd_mul hpg hd
+  have hsize := Nat.le_of_dvd hn hdiv
+  have hmin := Nat.minFac_le_of_dvd hp.two_le hpm
+  have := Nat.mul_le_mul_right m hmin
+  rw [Nat.mul_comm m] at hshort
+  omega
+
+/-- While m is coprime to the stock, each multiple of m has an increment divisible by m. -/
+theorem label_dvd_of_absent {m i : ℕ} (hd : m ∣ i) (hcop : m.Coprime (x (i-1))) : m ∣ c i := by
+  have hg := hcop.coprime_dvd_right (Nat.gcd_dvd_left (x (i-1)) i)
+  apply hg.dvd_of_dvd_mul_left
+  rw [show Nat.gcd (x (i-1)) i * c i = i from Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)]
+  exact hd
+
+/-- All preceding multiples carry the divisor, and the first one carries exactly m. -/
+theorem short_multiple_initial_segment {m n : ℕ} (hm : 2 ≤ m) (hn : 0 < n)
+    (hd : m ∣ c n) (hshort : n < m*m.minFac) :
+    c m = m ∧ ∀ i, 0 < i → i ≤ n → m ∣ i → m ∣ c i := by
+  have hcop := coprime_stock_of_short_multiple hn hd hshort
+  have allm {i : ℕ} (hi : 0 < i) (hle : i ≤ n) (hmi : m ∣ i) : m ∣ c i := by
+    have htwo := hm.trans (Nat.le_of_dvd hi hmi)
+    apply label_dvd_of_absent hmi
+    exact hcop.coprime_dvd_right (x_dvd_of_le (by omega) (by omega))
+  have hmpos : 0 < m := by omega
+  have hmn := Nat.le_of_dvd hn (hd.trans (c_dvd n))
+  exact ⟨Nat.dvd_antisymm (c_dvd m) (allm hmpos hmn dvd_rfl),
+    fun _ hi hle hmi => allm hi hle hmi⟩
+
+
+/-- While m stays coprime to the stock, each earlier integer supported on its prime
+factors occurs at its own index, and its multiplier is coprime to m. -/
+theorem fresh_supported_indices {m n d : ℕ} (hd : 2 ≤ d) (hlt : d < n)
+    (hcop : m.Coprime (x (n-1)))
+    (hs : ∀ p : ℕ, p.Prime → p ∣ d → p ∣ m) : c d = d ∧ m.Coprime (2+d) := by
+  have hdstock := x_dvd_of_le (show 1 ≤ d-1 by omega) (show d-1 ≤ n-1 by omega)
+  have hdc : d.Coprime (x (d-1)) := by
+    by_contra h
+    obtain ⟨p,hp,hpd,hpx⟩ := Nat.Prime.not_coprime_iff_dvd.mp h
+    exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,hp,hs p hp hpd,hpx.trans hdstock⟩) hcop
+  have he : c d = d := by simp [c,hdc.symm.gcd_eq_one]
+  refine ⟨he,hcop.coprime_dvd_right ?_⟩
+  apply Dvd.dvd.trans _ (x_dvd_of_le (show 1 ≤ d by omega) (by omega))
+  have hx := x_succ (d-1) (show 1 ≤ d-1 by omega)
+  rw [show d-1+1=d by omega,he] at hx
+  rw [hx]
+  exact Nat.dvd_mul_left _ _
+
+/-- At a first entry satisfying the short-index criterion, the contributing increment is
+equal to its index. This does not require the increment to be prime. -/
+theorem first_transfer_at_own_index {q i : ℕ} (hi : 0 < i) (hc : 2 ≤ c i)
+    (hprev : ¬ q ∣ x (i-1)) (hdiv : q ∣ 2+c i) (hshort : i < c i*(c i).minFac) :
+    c i = i := by
+  have he := (short_multiple_initial_segment hc hi (dvd_refl (c i)) hshort).1
+  have hle := c_le i
+  by_contra hn
+  have hlt : c i < i := by omega
+  have hx := x_succ (c i-1) (show 1 ≤ c i-1 by omega)
+  rw [show c i-1+1=c i by omega,he] at hx
+  apply hprev
+  apply Dvd.dvd.trans _ (x_dvd_of_le (show 1 ≤ c i by omega) (by omega))
+  rw [hx]
+  exact hdiv.trans (Nat.dvd_mul_left _ _)
+
+
+/-- Deadlines at exponents at least three reduce every divisible index to its first
+two stock thresholds. Both implications apply even when the increment is composite. -/
+theorem two_thresholds {p n : ℕ} (hp : p.Prime) (hn : 0 < n)
+    (ht : ∀ k : ℕ, 3 ≤ k → p^k ∣ x (p^k-1)) :
+    p ∣ c n ↔ (p ∣ n ∧ ¬ p ∣ x (n-1)) ∨ (p^2 ∣ n ∧ ¬ p^2 ∣ x (n-1)) := by
+  constructor
+  · intro hd
+    obtain ⟨k,hk,hkn,hx⟩ := deficient_power hn hp hd
+    have hle : k ≤ 2 := by
+      by_contra! h
+      have hpn := Nat.le_of_dvd hn hkn
+      have ht' : 2 ≤ p^k := hp.two_le.trans
+        (by simpa using pow_le_pow_right₀ hp.one_le hk)
+      exact hx ((ht k (by omega)).trans (x_dvd_of_le (by omega) (by omega)))
+    rcases (show k=1 ∨ k=2 by omega) with rfl | rfl
+    · exact Or.inl (by simpa using And.intro hkn hx)
+    · exact Or.inr ⟨hkn,hx⟩
+  · rintro (⟨h,hx⟩ | ⟨h,hx⟩)
+    · exact dvd_of_missing_at (k:=1) hn hp (by simpa using h) (by simpa using hx)
+    · exact dvd_of_missing_at hn hp h hx
+
+/-- At the first entry of q, the contributing label has never appeared even as
+a divisor of any earlier increment. -/
+theorem first_transfer_is_first_divisor {q i : ℕ} (hi : 0 < i) (hd : 2 ≤ c i)
+    (hab : ¬ q ∣ x (i-1)) (hdiv : q ∣ 2+c i) :
+    ∀ j, 0 < j → j < i → ¬ c i ∣ c j := by
+  intro j hj hji hh
+  let first := Nat.find (show ∃ s, 0 < s ∧ c i ∣ c s from ⟨j,hj,hh⟩)
+  have ex : ∃ s, 0 < s ∧ c i ∣ c s := ⟨j,hj,hh⟩
+  have hf : 0 < first ∧ c i ∣ c first := Nat.find_spec ex
+  have hfj : first ≤ j := Nat.find_min' ex ⟨hj,hh⟩
+  have h2 := hd.trans (Nat.le_of_dvd hf.1 (hf.2.trans (c_dvd first)))
+  have he := (first_multiple_of_label hd hf.1 hf.2 (by
+    intro k hk hlt hdk
+    exact Nat.find_min ex hlt ⟨hk,hdk⟩)).1
+  have hx := x_succ (first-1) (show 1 ≤ first-1 by omega)
+  rw [show first-1+1=first by omega,he] at hx
+  apply hab
+  apply Dvd.dvd.trans _ (x_dvd_of_le (show 1 ≤ first by omega) (show first ≤ i-1 by omega))
+  rw [hx]
+  exact hdiv.trans (Nat.dvd_mul_left _ _)
+
+/-- A prime label that first transfers a factor after higher deadlines must occur
+at its own index or at its square. -/
+theorem first_transfer_prime_or_square {q i : ℕ} (hi : 0 < i) (hp : (c i).Prime)
+    (hab : ¬ q ∣ x (i-1)) (hdiv : q ∣ 2+c i)
+    (ht : ∀ k : ℕ, 3 ≤ k → (c i)^k ∣ x ((c i)^k-1)) :
+    i = c i ∨ i = (c i)^2 := by
+  obtain ⟨k,hk,he,_⟩ := first_divisible_is_label hp hi (dvd_refl (c i))
+    (first_transfer_is_first_divisor hi hp.two_le hab hdiv)
+  have hd : c i ∣ c ((c i)^k) := he ▸ dvd_refl (c i)
+  have hmiss := (dvd_at_pure_power hp k).1 hd
+  have hle : k ≤ 2 := by
+    by_contra! h
+    exact hmiss (ht k (by omega))
+  rcases (show k=1 ∨ k=2 by omega) with h | h
+  · exact Or.inl (by simpa [h] using he)
+  · exact Or.inr (by simpa [h] using he)
+
 end LcmCompanionPrimes
